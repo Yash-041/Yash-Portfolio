@@ -1,165 +1,92 @@
-import { motion } from 'framer-motion'
-import { Cpu, Globe2, Languages, MapPin } from 'lucide-react'
-import { profile, stats } from '../../data'
-import { CountUp } from '../ui/CountUp'
-import { HudCorners } from '../ui/HudCorners'
-import { SectionHeading } from '../ui/SectionHeading'
-import { TiltCard } from '../ui/TiltCard'
+import { useRef } from 'react'
+import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'framer-motion'
+import { facts, profile } from '../../data'
+import { Bug } from '../ui/Bug'
+import { Reveal } from '../ui/Reveal'
 
-const HEX = 'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)'
+const STATEMENT = profile.statement
 
-/**
- * Portrait: rotating conic ring + counter-rotating dashed hexagon + hex-clipped photo.
- * ANIMATION (see .portrait-* in index.css):
- *  - photo in true colour; gentle zoom on hover
- *  - holographic scan line sweeping every 5s
- *  - whole frame tilts toward the cursor (TiltCard), HUD labels float on a nearer layer
- */
-function Avatar() {
+/** Bold and italic marks from data.ts. */
+const rich = (text: string) =>
+  text.split(/(\*+[^*]+\*+)/).map((t, i) => {
+    if (t.startsWith('**')) return <strong key={i} className="font-semibold text-ink">{t.slice(2, -2)}</strong>
+    if (t.startsWith('*')) return <em key={i}>{t.slice(1, -1)}</em>
+    return t
+  })
+
+function Word({ children, progress, range }: { children: string; progress: MotionValue<number>; range: [number, number] }) {
+  const opacity = useTransform(progress, range, [0.16, 1])
+  return <motion.span style={{ opacity }}>{children} </motion.span>
+}
+
+/** The statement is inked in word by word as it is scrolled into reading position. */
+function Statement() {
+  const ref = useRef<HTMLParagraphElement>(null)
+  const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.88', 'end 0.55'] })
+  const words = STATEMENT.split(' ')
   return (
-    <TiltCard max={12} glare={false} className="portrait mx-auto w-full max-w-[400px]">
-    <div className="relative aspect-square w-full">
-      {/* ANIMATION: outer conic ring spins (spin-slow, 22s) */}
-      <div
-        className="spin-slow absolute inset-0 rounded-full opacity-80"
-        style={{
-          background: 'conic-gradient(from 0deg, var(--cyan), transparent 25%, var(--violet) 50%, transparent 75%, var(--magenta))',
-          mask: 'radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px))',
-          WebkitMask: 'radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px))',
-        }}
-      />
-      {/* ANIMATION: dashed hexagon counter-rotates (spin-rev, 30s) */}
-      <svg viewBox="0 0 200 200" className="spin-rev absolute inset-[6%] h-[88%] w-[88%]" aria-hidden="true">
-        <polygon points="100,6 182,53 182,147 100,194 18,147 18,53" fill="none" stroke="var(--cyan)" strokeOpacity=".45" strokeWidth="1" strokeDasharray="4 6" />
-      </svg>
-      {/* orbiting satellites */}
-      <div className="spin-slow absolute inset-[3%]" aria-hidden="true">
-        <span className="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-cyan shadow-[0_0_12px_var(--cyan)]" />
-        <span className="absolute bottom-[12%] left-[6%] h-2 w-2 rounded-full bg-magenta shadow-[0_0_12px_var(--magenta)]" />
-      </div>
-      {/* Hex-clipped photo, lifted toward the viewer for parallax */}
-      <div className="absolute inset-[11%] [transform:translateZ(40px)]">
-        <div className="absolute inset-0 overflow-hidden bg-bg-2" style={{ clipPath: HEX }}>
-          <picture>
-            <source type="image/webp" srcSet={`${profile.photo.webp480} 480w, ${profile.photo.webp800} 800w`} sizes="(min-width: 1024px) 320px, 70vw" />
-            <img
-              src={profile.photo.jpg}
-              alt={profile.photo.alt}
-              width={800}
-              height={800}
-              loading="lazy"
-              decoding="async"
-              className="portrait-photo absolute inset-0 h-full w-full object-cover"
-            />
-          </picture>
-          <div className="bg-scanlines absolute inset-0 opacity-70" aria-hidden="true" />
-          <div className="portrait-scan" aria-hidden="true" />
-          <div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-bg/70 to-transparent" aria-hidden="true" />
-        </div>
-        {/* Neon hex border */}
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
-          <defs>
-            <linearGradient id="portrait-border" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="var(--cyan)" />
-              <stop offset=".5" stopColor="var(--violet)" />
-              <stop offset="1" stopColor="var(--magenta)" />
-            </linearGradient>
-          </defs>
-          <polygon
-            points="50,0.6 99.4,25.3 99.4,74.7 50,99.4 0.6,74.7 0.6,25.3"
-            fill="none"
-            stroke="url(#portrait-border)"
-            strokeWidth="1.2"
-            vectorEffect="non-scaling-stroke"
-            style={{ filter: 'drop-shadow(0 0 6px color-mix(in srgb, var(--cyan) 70%, transparent))' }}
-          />
-        </svg>
-      </div>
-      {/* HUD labels float on the nearest layer */}
-      <span className="glass absolute -left-2 top-[14%] rounded-lg px-3 py-1.5 font-mono text-[10px] uppercase tracking-widest text-cyan [transform:translateZ(70px)] sm:-left-6">
-        id: ys-041
+    <p ref={ref} className="title text-[clamp(1.85rem,4.5vw,4rem)] !leading-[1.1] text-balance">
+      <span className="sr-only">{STATEMENT}</span>
+      <span aria-hidden="true">
+        {reduce ? STATEMENT : words.map((w, i) => (
+          <Word key={i} progress={scrollYProgress} range={[i / words.length, (i + 1.5) / words.length]}>{w}</Word>
+        ))}
       </span>
-      <span className="glass absolute -right-2 bottom-[16%] flex items-center gap-2 rounded-lg px-3 py-1.5 font-mono text-[10px] uppercase tracking-widest text-fg-2 [transform:translateZ(70px)] sm:-right-6">
-        <span className="pulse-dot scale-75" aria-hidden="true" /> online
-      </span>
-      <span className="glass absolute bottom-[2%] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-[0.25em] text-muted [transform:translateZ(60px)]">
-        human · in · the · loop
-      </span>
-    </div>
-    </TiltCard>
+    </p>
+  )
+}
+
+function Arrow({ delay }: { delay: number }) {
+  return (
+    <svg viewBox="0 0 90 30" className="h-[0.62em] w-auto shrink-0 text-red" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <motion.path d="M3 17C22 11 52 12 84 15" initial={{ pathLength: 0, opacity: 0 }} whileInView={{ pathLength: 1, opacity: 1 }} viewport={{ once: true }} transition={{ delay: delay, duration: 0.35, opacity: { delay: delay, duration: 0.01 } }} />
+      <motion.path d="M70 4C75 9 80 13 86 15 79 17 73 21 69 27" initial={{ pathLength: 0, opacity: 0 }} whileInView={{ pathLength: 1, opacity: 1 }} viewport={{ once: true }} transition={{ delay: delay + 0.3, duration: 0.2, opacity: { delay: delay + 0.3, duration: 0.01 } }} />
+    </svg>
+  )
+}
+
+function Mantra() {
+  const steps = ['Currently learning', 'Always building', 'Never settling.']
+  return (
+    <p data-keep-clear className="title mt-16 flex flex-col gap-x-5 gap-y-2 border-y border-rule py-8 text-[clamp(1.4rem,2.55vw,2.25rem)] sm:mt-20 md:flex-row md:flex-wrap md:items-center">
+      {steps.map((s, i) => (
+        <span key={s} className="flex items-center gap-5">
+          <motion.span initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.45, duration: 0.5 }}>{s}</motion.span>
+          {i < 2 && <Arrow delay={i * 0.45 + 0.2} />}
+        </span>
+      ))}
+    </p>
   )
 }
 
 export function About() {
-  const facts = [
-    { icon: MapPin, label: 'Based in', value: profile.location },
-    { icon: Cpu, label: 'Focus', value: 'Backend · GenAI · RAG' },
-    { icon: Languages, label: 'Languages', value: profile.languages.join(' · ') },
-    { icon: Globe2, label: 'Open to', value: 'Internships & SDE / AI roles' },
-  ]
-
   return (
-    <section id="about" className="relative py-28 sm:py-36">
-      <div className="container-x">
-        <SectionHeading index="01" label="About" title="Engineer of" highlight="thinking systems." />
-        <div className="grid items-start gap-16 lg:grid-cols-[0.9fr_1.1fr]">
-          <motion.div
-            className="lg:sticky lg:top-32"
-            initial={{ opacity: 0, scale: 0.9, rotate: -6 }}
-            whileInView={{ opacity: 1, scale: 1, rotate: 0 }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <Avatar />
-          </motion.div>
+    <section id="about" aria-label="About" className="relative bg-paper pb-24 pt-28 sm:pb-32 sm:pt-36">
+      <div className="wrap">
+        <h2 className="mb-10 text-[15px] font-semibold tracking-[0.02em] text-red sm:mb-14">A LITTLE ABOUT ME</h2>
+        <Statement />
 
-          <div>
-            <div className="space-y-5 text-base leading-relaxed text-fg-2 sm:text-lg">
-              {profile.bio.map((para, i) => (
-                <motion.p
-                  key={i}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.6 }}
-                  transition={{ duration: 0.7, delay: i * 0.1 }}
-                >
-                  {para}
-                </motion.p>
-              ))}
+        <div className="mt-20 grid gap-x-16 gap-y-14 sm:mt-28 lg:grid-cols-12">
+          <Reveal className="lg:col-span-7">
+            <div className="gap-12 text-[17px] leading-[1.7] text-ink-2 sm:columns-2">
+              {profile.bio.map((p) => <p key={p} className="mb-5 break-inside-avoid">{rich(p)}</p>)}
             </div>
-
-            <dl className="mt-8 grid gap-3 sm:grid-cols-2">
-              {facts.map(({ icon: Icon, label, value }) => (
-                <div key={label} className="flex items-center gap-3 rounded-xl border border-line px-4 py-3">
-                  <Icon size={18} className="shrink-0 text-cyan" aria-hidden="true" />
-                  <div>
-                    <dt className="mono-label !text-[10px]">{label}</dt>
-                    <dd className="text-sm font-medium text-fg">{value}</dd>
-                  </div>
+          </Reveal>
+          <Reveal delay={0.1} className="lg:col-span-5">
+            <dl>
+              {facts.map((f) => (
+                <div key={f.label} className="flex items-baseline justify-between gap-6 border-b border-rule py-3.5 first:border-t">
+                  <dt className="shrink-0 text-[15px] text-mute">{f.label}</dt>
+                  <dd className="text-right font-semibold">{f.value}</dd>
                 </div>
               ))}
             </dl>
-
-            {/* Count-up stat cards */}
-            <ul className="mt-8 grid grid-cols-2 gap-4">
-              {stats.map((s, i) => (
-                <motion.li
-                  key={s.label}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.6 }}
-                  transition={{ duration: 0.6, delay: i * 0.08 }}
-                  className="glass glass-hover group relative overflow-hidden p-5 sm:p-6"
-                >
-                  <HudCorners />
-                  <p className="neon-text font-display text-4xl font-bold sm:text-5xl">
-                    <CountUp value={s.value} decimals={s.decimals} suffix={s.suffix} />
-                  </p>
-                  <p className="mt-2 text-sm text-muted">{s.label}</p>
-                </motion.li>
-              ))}
-            </ul>
-          </div>
+          </Reveal>
+        </div>
+        <div className="relative">
+          <Mantra />
+          <Bug id="about" className="!absolute -bottom-[22px] right-[12%] z-20" />
         </div>
       </div>
     </section>

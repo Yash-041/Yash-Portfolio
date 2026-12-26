@@ -1,448 +1,247 @@
 @import "tailwindcss";
 
 /* ───────────── Design tokens ─────────────
-   Colours are CSS variables so the dark / light-neon toggle
-   only swaps values here. Tailwind utilities (bg-bg, text-cyan …)
-   read the same variables via @theme inline. */
+   The world is drawing paper and a red-and-blue checking pencil.
+   Red marks identity, blue marks interaction and light, graphite does the rest.
+   Tokens are scoped by attribute, so a subtree (the intro, the project stage) can hold its own theme. */
 @theme inline {
-  --color-bg: var(--bg);
-  --color-bg-2: var(--bg-2);
-  --color-fg: var(--fg);
-  --color-fg-2: var(--fg-2);
-  --color-muted: var(--muted);
-  --color-line: var(--line);
-  --color-cyan: var(--cyan);
-  --color-violet: var(--violet);
-  --color-magenta: var(--magenta);
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-mute: var(--mute);
+  --color-rule: var(--rule);
+  --color-red: var(--red);
+  --color-blue: var(--blue);
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-tagline: "Space Grotesk", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: "Kalam", "Segoe Print", cursive;
+  --ease-draw: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-:root,
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #05060a;
-  --bg-2: #0a1024;
-  --fg: #e8f0ff;
-  --fg-2: #b9c6de;
-  --muted: #8a97b1;
-  --line: rgb(255 255 255 / 0.08);
-  --glass: rgb(12 17 34 / 0.55);
-  --glass-strong: rgb(9 13 28 / 0.88);
-  --cyan: #00f0ff;
-  --violet: #8b5cf6;
-  --magenta: #ff2e97;
-  --grid-line: rgb(0 240 255 / 0.045);
-  --scan: rgb(255 255 255 / 0.018);
-  --orb-opacity: 0.55;
-  --shadow: 0 20px 60px -30px rgb(0 0 0 / 0.9);
-}
-
-:root[data-theme="light"] {
+:root, [data-theme="light"] {
   color-scheme: light;
-  --bg: #f3f6fc;
-  --bg-2: #e3eaf8;
-  --fg: #0a1020;
-  --fg-2: #26324a;
-  --muted: #4b5873;
-  --line: rgb(10 16 32 / 0.1);
-  --glass: rgb(255 255 255 / 0.62);
-  --glass-strong: rgb(255 255 255 / 0.94);
-  /* Deeper neons keep text contrast ≥ 4.5:1 on the light background */
-  --cyan: #007f9e;
-  --violet: #6a3de0;
-  --magenta: #c8166f;
-  --grid-line: rgb(10 16 32 / 0.05);
-  --scan: rgb(10 16 32 / 0.015);
-  --orb-opacity: 0.35;
-  --shadow: 0 20px 50px -30px rgb(30 40 80 / 0.35);
+  --paper: #f4f1ea;
+  --sheet: #fdfbf7;
+  --ink: #17181c;
+  --ink-2: #3d3f47;
+  --mute: #62646d;
+  --rule: rgb(23 24 28 / 0.16);
+  --red: #c92a1c;
+  --blue: #1f49d6;
+  --on-blue: #ffffff;
+  --logo-edge: #ffffff;
+  --grain: 0.5;
+  --room-red: #c92a1c;
+  --room-stage: #0c0f19;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #14161b;
+  --sheet: #1c1f26;
+  --ink: #edece7;
+  --ink-2: #c4c5ca;
+  --mute: #9a9ca6;
+  --rule: rgb(237 236 231 / 0.17);
+  --red: #ff6a57;
+  --blue: #8fa8ff;
+  --on-blue: #10131c;
+  --logo-edge: #ffffff;
+  --grain: 0.12;
+  --room-red: #a92317;
+}
+/* The project stage and the chat are a dark room in both themes, so blue light can read as light. */
+[data-theme="stage"] {
+  color-scheme: dark;
+  --paper: #0c0f19;
+  --sheet: #151a28;
+  --ink: #eef0f6;
+  --ink-2: #c3c8d6;
+  --mute: #98a0b5;
+  --rule: rgb(195 207 245 / 0.18);
+  --red: #ff6a57;
+  --blue: #8fa8ff;
+  --on-blue: #0c0f19;
+  --logo-edge: #ffffff;
 }
 
-/* ───────────── Base ───────────── */
+:root {
+  --ease-draw: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-quick: 150ms;
+  --duration-fast: 250ms;
+  --duration-slow: 400ms;
+}
+
 @layer base {
-  html {
-    background: var(--bg);
-    -webkit-text-size-adjust: 100%;
-  }
+  /* The scrollbar keeps its space while scrolling is locked, so nothing shifts when it returns. */
+  html { background: var(--paper); -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+  /* Overlays cannot reach that reserved strip, so it takes the colour of whatever is beside it */
+  html:has([data-intro="paper"]) { background: #eeebe4; }
+  html:has([data-intro="open"]) { transition: background-color 0.9s ease-in-out; }
+  html:has([data-scrim]) { transition: background-color var(--duration-slow) ease; }
+  html:has([data-scrim="chat"]) { background: color-mix(in srgb, #0a0d18 75%, var(--paper)); }
+  html:has([data-scrim="project"]) { background: color-mix(in srgb, #05070d 80%, #0c0f19); }
   body {
     @apply font-sans antialiased;
-    background:
-      radial-gradient(1200px 600px at 80% -10%, color-mix(in srgb, var(--violet) 14%, transparent), transparent 60%),
-      radial-gradient(900px 500px at -10% 30%, color-mix(in srgb, var(--cyan) 8%, transparent), transparent 60%),
-      linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 50%, var(--bg) 100%);
-    color: var(--fg);
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-  h1, h2, h3, h4 { @apply font-display; letter-spacing: -0.02em; }
-  ::selection { background: color-mix(in srgb, var(--cyan) 35%, transparent); color: var(--fg); }
-
-  section[id] {
-    scroll-margin-top: 96px;
-    /* Rotating/sliding decorations must never widen the page on mobile.
-       `clip` (unlike `hidden`) keeps position: sticky working. */
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100svh;
     overflow-x: clip;
+    transition: background-color var(--duration-slow) ease, color var(--duration-slow) ease;
   }
-
-  /* Visible, on-brand keyboard focus everywhere */
-  :focus-visible {
-    outline: 2px solid var(--cyan);
-    outline-offset: 3px;
-    border-radius: 6px;
-  }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--blue); color: var(--on-blue); }
+  section[id] { scroll-margin-top: 0; overflow-x: clip; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
 }
 
-/* Lenis smooth scroll recommended styles */
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-stopped { overflow: hidden; }
 
-/* Hide the native cursor only when the custom one is active (fine pointers) */
-html.has-custom-cursor, html.has-custom-cursor * { cursor: none !important; }
-html.has-custom-cursor input, html.has-custom-cursor textarea { cursor: text !important; }
-
-/* ───────────── Components ───────────── */
 @layer components {
-  .container-x { @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8; }
+  .wrap { @apply mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12; }
 
-  .mono-label {
-    @apply font-mono text-[11px] uppercase tracking-[0.22em];
-    color: var(--muted);
-  }
-
-  .neon-text {
-    background: linear-gradient(100deg, var(--cyan) 0%, var(--violet) 50%, var(--magenta) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  /* Glassmorphism card with a 1px gradient border (mask technique) */
-  .glass {
-    position: relative;
-    background: var(--glass);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
-    backdrop-filter: blur(16px) saturate(140%);
-    border-radius: 1.25rem;
-    box-shadow: var(--shadow);
-  }
-  .glass::before {
+  /* Paper tooth: one static tile, never animated */
+  .grain::before {
     content: "";
     position: absolute;
     inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--cyan) 50%, transparent),
-      color-mix(in srgb, var(--violet) 18%, transparent) 40%,
-      transparent 60%,
-      color-mix(in srgb, var(--magenta) 40%, transparent)
-    );
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
     pointer-events: none;
-  }
-  .glass-hover { transition: box-shadow 0.4s ease, transform 0.4s ease; }
-  .glass-hover:hover {
-    box-shadow: var(--shadow), 0 0 0 1px color-mix(in srgb, var(--cyan) 25%, transparent),
-      0 0 40px -8px color-mix(in srgb, var(--cyan) 35%, transparent);
+    opacity: var(--grain);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35 0 0 0 0 .35 0 0 0 0 .33 0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   }
 
-  /* HUD corner brackets (rendered by <HudCorners/>) */
-  .hud-c {
-    position: absolute;
-    width: 14px;
-    height: 14px;
-    border-color: var(--cyan);
-    opacity: 0.7;
-    pointer-events: none;
-    transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  /* DM Sans throughout: size and weight carry the hierarchy, large type is set tighter */
+  .display {
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    word-spacing: 0.04em;
+    line-height: 1;
   }
-  .hud-tl { top: 8px; left: 8px; border-top: 1.5px solid; border-left: 1.5px solid; }
-  .hud-tr { top: 8px; right: 8px; border-top: 1.5px solid; border-right: 1.5px solid; }
-  .hud-bl { bottom: 8px; left: 8px; border-bottom: 1.5px solid; border-left: 1.5px solid; }
-  .hud-br { bottom: 8px; right: 8px; border-bottom: 1.5px solid; border-right: 1.5px solid; }
-  .group:hover .hud-c { width: 22px; height: 22px; opacity: 1; }
+  .title { font-weight: 600; letter-spacing: -0.016em; line-height: 1.16; }
+  .hand { font-family: var(--font-hand); line-height: 1.35; }
 
-  /* Buttons */
   .btn {
-    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-6 py-3 font-display text-sm font-semibold tracking-wide transition-[box-shadow,background,color] duration-300;
-    isolation: isolate;
+    @apply inline-flex min-h-12 items-center justify-center gap-2.5 rounded-[10px] px-6 text-[15px] font-semibold;
+    transition: transform 350ms var(--ease-draw), background-color var(--duration-fast) ease, color var(--duration-fast) ease, border-color var(--duration-fast) ease;
   }
-  .btn-primary {
-    color: #05060a;
-    background: linear-gradient(100deg, var(--cyan), color-mix(in srgb, var(--cyan) 50%, var(--violet)));
-    box-shadow: 0 0 24px -4px color-mix(in srgb, var(--cyan) 60%, transparent);
+  .btn:active { transform: scale(0.97); transition-duration: 80ms; }
+  .btn-solid { position: relative; isolation: isolate; overflow: hidden; background: var(--ink); color: var(--paper); }
+  /* Blue pencil means interaction: buttons are hatched in like the skills are */
+  .btn-solid::before { @apply hatch; }
+  .btn-solid:focus-visible::before { clip-path: var(--hatched); }
+  .btn-solid:focus-visible { color: var(--on-blue); }
+  @media (hover: hover) {
+    .btn-solid:hover::before { clip-path: var(--hatched); }
+    .btn-solid:hover { color: var(--on-blue); }
   }
-  :root[data-theme="light"] .btn-primary { color: #fff; }
-
-  /* Text/icons on neon-filled surfaces: dark on bright neon, white on the deeper light-theme neon */
-  .on-accent { color: #05060a; }
-  :root[data-theme="light"] .on-accent { color: #fff; }
-  .btn-primary:hover { box-shadow: 0 0 40px 0 color-mix(in srgb, var(--cyan) 70%, transparent); }
-  .btn-ghost {
-    color: var(--fg);
-    background: color-mix(in srgb, var(--fg) 4%, transparent);
-    border: 1px solid var(--line);
-  }
-  .btn-ghost:hover {
-    border-color: color-mix(in srgb, var(--violet) 60%, transparent);
-    box-shadow: 0 0 30px -6px color-mix(in srgb, var(--violet) 60%, transparent);
-  }
-  /* Ripple created on click by useRipple() */
-  .ripple {
-    position: absolute;
-    border-radius: 9999px;
-    transform: scale(0);
-    background: rgb(255 255 255 / 0.45);
-    animation: ripple 0.6s ease-out forwards;
-    pointer-events: none;
-    z-index: -1;
-  }
-
-  .chip {
-    @apply inline-flex items-center rounded-full px-3 py-1 font-mono text-[11px] tracking-wide;
-    color: var(--fg-2);
-    background: color-mix(in srgb, var(--cyan) 6%, transparent);
-    border: 1px solid color-mix(in srgb, var(--cyan) 18%, transparent);
-  }
+  .btn-line { border: 1.5px solid var(--ink); color: var(--ink); }
+  .btn-line:hover { border-color: var(--blue); color: var(--blue); }
 
   .icon-btn {
-    @apply inline-flex h-11 w-11 items-center justify-center rounded-full transition-all duration-300;
-    color: var(--fg-2);
-    border: 1px solid var(--line);
-    background: color-mix(in srgb, var(--fg) 3%, transparent);
+    @apply grid h-11 w-11 shrink-0 place-items-center rounded-[10px] text-ink;
+    transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease, transform 350ms var(--ease-draw);
   }
-  .icon-btn:hover {
-    color: var(--cyan);
-    border-color: color-mix(in srgb, var(--cyan) 50%, transparent);
-    box-shadow: 0 0 22px -4px color-mix(in srgb, var(--cyan) 70%, transparent);
-  }
+  .icon-btn:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+  .icon-btn:active { transform: scale(0.94); }
 
-  /* Underline sweep micro-interaction */
-  .link-sweep {
-    background-image: linear-gradient(90deg, var(--cyan), var(--magenta));
-    background-size: 0% 1px;
-    background-position: 0 100%;
-    background-repeat: no-repeat;
-    transition: background-size 0.4s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s;
+  /* A link gets underlined the way you would do it by hand: left to right */
+  .link {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+    padding-bottom: 2px;
+    transition: background-size 400ms var(--ease-draw), color var(--duration-fast) ease;
   }
-  .link-sweep:hover, .link-sweep:focus-visible { background-size: 100% 1px; color: var(--cyan); }
+  .link:hover { color: var(--blue); background-size: 0% 1px; animation: underline-redraw 450ms 60ms var(--ease-draw) forwards; }
 
-  .pulse-dot {
-    position: relative;
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    border-radius: 9999px;
-    background: #22e58b;
-    box-shadow: 0 0 10px #22e58b;
-  }
-  .pulse-dot::after {
-    content: "";
-    position: absolute;
-    inset: -4px;
-    border-radius: inherit;
-    border: 1.5px solid #22e58b;
-    animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
-  }
-
-  /* Floating-label inputs */
   .field { position: relative; }
   .field input, .field textarea {
-    @apply w-full rounded-xl px-4 pb-2.5 pt-6 text-[15px] outline-none transition-all duration-300;
-    color: var(--fg);
-    background: color-mix(in srgb, var(--fg) 3%, transparent);
-    border: 1px solid var(--line);
+    @apply w-full rounded-[10px] px-4 pb-2.5 pt-7 text-base outline-none;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1.5px solid var(--rule);
+    transition: border-color var(--duration-fast) ease;
   }
-  .field textarea { resize: vertical; min-height: 140px; }
-  .field input:focus, .field textarea:focus {
-    border-color: color-mix(in srgb, var(--cyan) 60%, transparent);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--cyan) 12%, transparent);
-  }
+  .field textarea { resize: vertical; min-height: 148px; }
+  .field input:focus, .field textarea:focus { border-color: var(--blue); }
   .field label {
-    @apply pointer-events-none absolute left-4 top-4 text-[15px] transition-all duration-300;
-    color: var(--muted);
+    @apply pointer-events-none absolute left-4 top-[18px] text-base;
+    color: var(--mute);
     transform-origin: left top;
+    transition: transform var(--duration-fast) var(--ease-draw), color var(--duration-fast) ease;
   }
   .field input:focus + label, .field input:not(:placeholder-shown) + label,
-  .field textarea:focus + label, .field textarea:not(:placeholder-shown) + label {
-    transform: translateY(-10px) scale(0.75);
-    color: var(--cyan);
-    letter-spacing: 0.04em;
-  }
-  .field [aria-invalid="true"] { border-color: color-mix(in srgb, var(--magenta) 70%, transparent); }
+  .field textarea:focus + label, .field textarea:not(:placeholder-shown) + label { transform: translateY(-9px) scale(0.8); }
+  .field input:focus + label, .field textarea:focus + label { color: var(--blue); }
+  .field [aria-invalid="true"] { border-color: var(--red); }
 }
+@keyframes underline-redraw { to { background-size: 100% 1px; } }
 
-/* ───────────── Ambient background layers ───────────── */
-.bg-grid {
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, #000 30%, transparent 85%);
-}
-.bg-noise {
-  opacity: 0.06;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.9'/></svg>");
-  mix-blend-mode: overlay;
-}
-.bg-scanlines {
-  background: repeating-linear-gradient(180deg, var(--scan) 0 1px, transparent 1px 3px);
-}
-
-/* ANIMATION: drifting gradient orbs (slow, GPU-only transforms) */
-.orb {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(80px);
-  opacity: var(--orb-opacity);
-  will-change: transform;
-}
-.orb-1 { width: 42vw; height: 42vw; left: -10vw; top: 10vh; background: radial-gradient(circle, var(--violet), transparent 65%); animation: drift-1 26s ease-in-out infinite alternate; }
-.orb-2 { width: 36vw; height: 36vw; right: -8vw; top: 45vh; background: radial-gradient(circle, var(--cyan), transparent 65%); animation: drift-2 32s ease-in-out infinite alternate; opacity: calc(var(--orb-opacity) * 0.6); }
-.orb-3 { width: 30vw; height: 30vw; left: 30vw; bottom: -12vh; background: radial-gradient(circle, var(--magenta), transparent 65%); animation: drift-3 28s ease-in-out infinite alternate; opacity: calc(var(--orb-opacity) * 0.5); }
-
-/* ANIMATION: infinite marquee — duplicate track, translate -50%, pause on hover */
-.marquee-track { animation: marquee 38s linear infinite; }
-.marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
-
-/* ANIMATION: rotating avatar frames */
-.spin-slow { animation: spin 22s linear infinite; }
-.spin-rev { animation: spin 30s linear infinite reverse; }
-
-/* Hero scroll indicator */
-.scroll-wheel { animation: wheel 1.8s ease-in-out infinite; }
-
-/* ───────────── Project card previews ─────────────
-   ANIMATION: idle until the card is hovered (always live on touch screens). */
-.pv-bar { transform-origin: bottom; animation: eq 0.9s ease-in-out infinite alternate; animation-play-state: paused; }
-.pv-line { transform: scaleX(0.12); transform-origin: left; transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
-.pv-fade { opacity: 0.35; transition: opacity 0.6s ease; }
-.pv-bg { transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1); }
-.group:hover .pv-bar { animation-play-state: running; }
-.group:hover .pv-line { transform: scaleX(1); }
-.group:hover .pv-fade { opacity: 1; }
-.group:hover .pv-bg { transform: scale(1.12) rotate(4deg); }
-@media (hover: none) {
-  .pv-bar { animation-play-state: running; }
-  .pv-line { transform: scaleX(1); }
-  .pv-fade { opacity: 1; }
-}
-@keyframes eq { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
-
-/* ───────────── About portrait ───────────── */
-/* True-colour photo; hover only zooms (no colour change) */
-.portrait-photo { transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
-.portrait:hover .portrait-photo { transform: scale(1.05); }
-
-/* ANIMATION: holographic scan line, sweeps top→bottom every 5s */
-.portrait-scan {
-  position: absolute;
-  inset-inline: 0;
-  top: -20%;
-  height: 16%;
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--cyan) 45%, transparent) 50%, transparent);
-  box-shadow: 0 0 24px color-mix(in srgb, var(--cyan) 35%, transparent);
-  mix-blend-mode: screen;
-  animation: portrait-scan 5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-}
-@keyframes portrait-scan { 0% { top: -20%; } 32%, 100% { top: 110%; } }
-
-/* ───────────── 3D book mockups ───────────── */
-.book-scene { perspective: 1400px; }
-.book {
-  position: relative;
-  width: 210px;
-  aspect-ratio: 2 / 3;
-  transform-style: preserve-3d;
-  transform: rotateY(-28deg) rotateX(6deg);
-  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-  animation: float 6s ease-in-out infinite;
-}
-@media (min-width: 640px) { .book { width: 240px; } }
-.book-link:hover .book, .book-link:focus-visible .book, .book-static:hover .book { transform: rotateY(-8deg) rotateX(2deg) translateZ(30px); }
-.book-face {
-  position: absolute;
-  inset: 0;
-  border-radius: 3px 8px 8px 3px;
-  overflow: hidden;
-  backface-visibility: hidden;
-  transform: translateZ(18px);
-  box-shadow: inset 4px 0 10px rgb(0 0 0 / 0.25);
-}
-.book-face::after { /* glossy sheen */
+/* Blue pencil hatching that sweeps in from the left. The backing keeps text readable between the lines. */
+@utility hatch {
+  --hatched: polygon(0 0, 140% 0, 100% 100%, 0 100%);
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(105deg, rgb(255 255 255 / 0.18) 0%, transparent 30%, transparent 70%, rgb(255 255 255 / 0.06));
-}
-/* Box depth is 36px: faces sit at ±18px, side panels are 36px wide
-   and rotated ±90° around their own centre at each edge. */
-.book-pages {
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: calc(100% - 22px);
-  width: 34px;
-  transform: rotateY(90deg);
-  background: repeating-linear-gradient(90deg, #f4f4f4 0 1px, #d4d4d4 1px 2px);
-}
-.book-back {
-  position: absolute;
-  inset: 0;
-  border-radius: 3px 8px 8px 3px;
-  transform: translateZ(-18px);
-  background: #0b0f1c;
-}
-.book-spine {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -18px;
-  width: 36px;
-  transform: rotateY(-90deg);
-  background: linear-gradient(90deg, #0a0f1f, #1a2140);
-}
-.book-shadow {
-  position: absolute;
-  left: 10%;
-  right: 10%;
-  bottom: -40px;
-  height: 30px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--cyan) 35%, transparent), transparent);
-  filter: blur(8px);
-  animation: shadow-pulse 6s ease-in-out infinite;
+  z-index: -1;
+  background: repeating-linear-gradient(-52deg, var(--blue) 0 2.4px, color-mix(in srgb, var(--blue) 78%, transparent) 2.4px 4px);
+  clip-path: polygon(0 0, 0 0, -40% 100%, -40% 100%);
+  transition: clip-path 420ms var(--wait, 0ms) var(--ease-draw);
 }
 
-/* ───────────── Keyframes ───────────── */
-@keyframes drift-1 { to { transform: translate3d(18vw, 12vh, 0) scale(1.15); } }
-@keyframes drift-2 { to { transform: translate3d(-16vw, -14vh, 0) scale(0.9); } }
-@keyframes drift-3 { to { transform: translate3d(-10vw, -20vh, 0) scale(1.2); } }
-@keyframes marquee { to { transform: translate3d(-50%, 0, 0); } }
-@keyframes spin { to { transform: rotate(360deg); } }
-@keyframes ping { 75%, 100% { transform: scale(2.2); opacity: 0; } }
-@keyframes ripple { to { transform: scale(4); opacity: 0; } }
-@keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
-@keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12px; } }
-@keyframes shadow-pulse { 0%, 100% { opacity: 0.9; transform: scaleX(1); } 50% { opacity: 0.5; transform: scaleX(0.85); } }
-@keyframes blink { 50% { opacity: 0; } }
-@keyframes shimmer { to { background-position: 200% 0; } }
-@keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 12px -2px color-mix(in srgb, var(--magenta) 70%, transparent); }
-  50% { box-shadow: 0 0 28px 2px color-mix(in srgb, var(--magenta) 90%, transparent); }
+/* ───────────── Arsenal: ruled like graph paper, hatched in blue pencil on hover ───────────── */
+.cell { position: relative; isolation: isolate; box-shadow: 0 0 0 0.5px var(--rule); transition: color var(--duration-fast) var(--wait, 0ms) ease; }
+.cell::before { @apply hatch; }
+.cell[data-on="true"] { color: var(--on-blue); }
+.cell[data-on="true"]::before { clip-path: var(--hatched); }
+.cell-chip { overflow: hidden; box-shadow: inset 0 0 0 1.5px var(--rule); }
+.cell-chip:hover { box-shadow: inset 0 0 0 1.5px var(--blue); }
+
+/* ───────────── Theme switch: the new theme opens from the button (hooks/useTheme) ───────────── */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html[data-wipe] *, html[data-wipe] *::before, html[data-wipe] *::after { transition: none !important; }
+
+/* ───────────── Bug hunt (components/ui/Bug) ───────────── */
+.footer-track { height: 44px; margin-inline: -8px; }
+.bug { position: relative; display: block; width: 44px; height: 44px; touch-action: manipulation; will-change: transform; }
+.bug-body { position: absolute; inset: 0; margin: auto; width: 22px; height: 28px; overflow: hidden; transition: opacity var(--duration-fast) ease; }
+.bug-body canvas { width: 44px; height: 28px; max-width: none; image-rendering: pixelated; }
+/* Opens away from the nearer edge of the screen. Clicks pass through it. */
+.bug-says {
+  position: absolute; bottom: calc(100% + 2px); left: 6px; padding: 5px 13px 4px; width: max-content;
+  border: 1.5px solid var(--ink); border-radius: 14px 14px 14px 3px; background: var(--sheet); color: var(--ink);
+  font-size: clamp(15px, 0.9rem + 0.2vw, 17px); line-height: 1.35; pointer-events: none; transform-origin: 0 100%;
 }
+.bug[data-side="right"] .bug-says { left: auto; right: 6px; border-radius: 14px 14px 3px 14px; transform-origin: 100% 100%; }
+.bug[data-fixed="true"] { cursor: default; will-change: auto; }
+.bug[data-fixed="true"] .bug-body { opacity: 0.55; }
+
+/* ───────────── Book mockup ───────────── */
+.book-scene { perspective: 1500px; }
+.book {
+  position: relative;
+  width: min(290px, 66vw);
+  aspect-ratio: 392 / 588;
+  transform-style: preserve-3d;
+  transform: rotateY(-26deg) rotateX(4deg);
+  transition: transform 800ms var(--ease-draw);
+}
+.book-link:hover .book, .book-link:focus-visible .book { transform: rotateY(-7deg) rotateX(1deg); }
+.book-face { position: absolute; inset: 0; border-radius: 2px 5px 5px 2px; overflow: hidden; transform: translateZ(18px); }
+.book-pages { position: absolute; top: 4px; bottom: 4px; left: calc(100% - 21px); width: 36px; transform: rotateY(90deg); background: repeating-linear-gradient(90deg, #f6f6f3 0 1px, #cfcfca 1px 2px); }
+.book-back { position: absolute; inset: 0; border-radius: 2px 5px 5px 2px; transform: translateZ(-18px); background: #d9d9d4; box-shadow: 30px 34px 50px -18px rgb(10 12 20 / 0.45); }
+
+/* ───────────── Contact ───────────── */
+.contact-ground { background: var(--room-red); color: #fff; }
+
 .caret { animation: blink 1s steps(1) infinite; }
-.glow-pulse { animation: glow-pulse 2.2s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes typing { 0%, 60%, 100% { transform: translateY(0); opacity: 0.45; } 30% { transform: translateY(-4px); opacity: 1; } }
+.typing-dot { animation: typing 1.1s ease-in-out infinite; }
 
-/* ───────────── Reduced motion ─────────────
-   Kills CSS loops; JS effects check useReducedMotion() and skip
-   (no 3D scene, no Lenis, no cursor, no scramble, no boot intro). */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
@@ -450,6 +249,66 @@ html.has-custom-cursor input, html.has-custom-cursor textarea { cursor: text !im
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-  .marquee-track { animation: none; }
-  .book { transform: rotateY(-18deg); }
 }
+
+/* ───────────── Hero ───────────── */
+.hero-stage { --pw: clamp(205px, min(74vw, calc((100svh - 400px) * 0.857)), 460px); }
+.hero-portrait { position: relative; z-index: 2; width: var(--pw); aspect-ratio: 1160 / 1353; margin-inline: auto; }
+.hero-name { font-weight: 750; letter-spacing: -0.04em; line-height: 0.8; }
+.hero-note { font-size: 1.125rem; }
+@media (max-width: 1023px) {
+  .hero-stage { display: flex; flex-direction: column; }
+  .hero-name { display: flex; justify-content: center; gap: 0.2em; font-size: min(14.6vw, 8.5rem); margin-bottom: -0.12em; position: relative; z-index: 1; }
+  .hero-note-l { display: none; }
+  .hero-note-r { order: -1; text-align: center; font-size: 1rem; margin-bottom: 20px; }
+}
+@media (min-width: 1024px) {
+  .hero-name { position: absolute; inset: 0; z-index: 1; font-size: clamp(4.5rem, calc((min(100vw, 1580px) / 2 - var(--pw) * 0.4 - 48px) / 3.25), min(11rem, var(--pw) * 0.52)); } /* the longer name fills its side */
+  .hero-name > span { position: absolute; bottom: 21%; }
+  .hero-first { right: calc(50% + var(--pw) * 0.4); }
+  .hero-last { left: calc(50% + var(--pw) * 0.4); }
+  .hero-note { position: absolute; z-index: 3; }
+  .hero-note-l { right: calc(50% + var(--pw) * 0.62); top: 14%; text-align: right; }
+  .hero-note-r { left: calc(50% + var(--pw) * 0.62); top: 14%; }
+}
+
+/* ───────────── Passing thoughts (components/thoughts) ───────────── */
+.thought {
+  position: absolute;
+  max-width: min(300px, calc(100vw - 140px));
+  margin: 0;
+  opacity: 0;
+  color: inherit;
+  font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.3rem);
+  line-height: 1.35;
+  text-wrap: balance;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ───────────── Opening: the page is drafted around the portrait (components/intro/Draft) ───────────── */
+.intro-pencil { --w: clamp(17px, 1.7vw, 24px); position: absolute; left: calc(var(--w) / -2); top: 0; display: block; width: var(--w); max-width: none; height: auto; aspect-ratio: 44 / 640; }
+.intro-pencil-shadow { background: linear-gradient(rgb(41 33 26 / 0.95), rgb(41 33 26 / 0.35) 75%, transparent); clip-path: none; border-radius: 50% 50% 4px 4px / 7% 7% 0 0; filter: blur(5px); }
+
+/* ───────────── Opening: how the lettering takes a glitch (--jolt is set by components/intro/Intro) ───────────── */
+.intro-tagline {
+  font: 500 clamp(1.125rem, 2.5vw, 1.8rem) / 1.35 var(--font-tagline);
+  letter-spacing: -0.012em;
+  color: #292929;
+  translate: calc(var(--jolt, 0) * 0.4px) 0;
+  text-shadow: calc(var(--jolt, 0) * 0.5px) 0 #791f2a, calc(var(--jolt, 0) * -0.35px) 0 rgb(121 31 42 / 0.7);
+}
+.intro-bugs { font-weight: 600; color: #d52d35; }
+.intro-tagline[data-look="night"] { color: #f3eee4; }
+.intro-tagline[data-look="night"] .intro-bugs { color: #e5444b; }
+.intro-tagline[data-look="flash"], .intro-tagline[data-look="flash"] .intro-bugs { color: #fff; }
+.intro-half {
+  display: inline-block;
+  margin-inline: 0.14em;
+  mask-image: linear-gradient(90deg, #000 calc(var(--shown, 0) * 125% - 25%), transparent calc(var(--shown, 0) * 125%));
+  transform: translateY(calc((1 - var(--shown, 0)) * 0.35em));
+}
+.intro-letter { transform-box: fill-box; transform-origin: 0 0; translate: calc(var(--jolt, 0) * 4px) 0; transition: transform 0.3s ease; }
+g:nth-child(even) > .intro-letter { translate: calc(var(--jolt, 0) * -3px) 0; }
+.intro-letter.is-loose { animation: intro-loose 0.8s ease-out both; }
+@keyframes intro-loose { 0% { transform: rotate(0); } 28% { transform: rotate(14deg); } 48% { transform: rotate(6deg); } 68% { transform: rotate(10.5deg); } 84% { transform: rotate(8deg); } 100% { transform: rotate(9deg); } }

@@ -50,16 +50,11 @@ export default defineConfig(({ mode }) => {
     build: {
       target: 'es2020',
       cssCodeSplit: true,
-      // three.js is ~800 KB but lazy-loaded after first paint, so the warning is expected.
-      chunkSizeWarningLimit: 900,
       rollupOptions: {
         output: {
           // Split heavy libraries into their own cacheable chunks.
-          // three + R3F only load when the hero scene is lazily mounted.
           manualChunks(id: string) {
             if (!id.includes('node_modules')) return
-            if (id.includes('three') || id.includes('@react-three')) return 'three'
-            if (id.includes('gsap')) return 'gsap'
             if (id.includes('framer-motion')) return 'motion'
             if (id.includes('react-dom') || id.includes('/react/') || id.includes('scheduler')) return 'react'
           },

@@ -1,4 +1,4 @@
-import { books, education, experience, profile, projects, skillGroups } from '../data.js'
+import { plainBio, books, education, experience, profile, projects, skillGroups } from '../data.js'
 
 /**
  * System prompt for the "Ask about Yash" assistant.
@@ -11,12 +11,12 @@ export function buildSystemPrompt(): string {
     `Name: ${profile.name}. Title: ${profile.title}. Location: ${profile.location}. Languages spoken: ${profile.languages.join(', ')}.`,
     `Contact: email ${profile.email}, phone ${profile.phone}, GitHub ${profile.github}, LinkedIn ${profile.linkedin}. Resume PDF: the "Download Resume" button at the top of the site.`,
     `Currently building: ${profile.currentlyBuilding}.`,
-    `About: ${profile.bio.join(' ')}`,
+    `About: ${plainBio.join(' ')}`,
     ...experience.map(
       (e) => `Experience — ${e.role} at ${e.company} (${e.period}, ${e.location}, ${e.type}): ${e.bullets.map((b) => `${b.title}: ${b.text}`).join(' ')} Tech: ${e.tags.join(', ')}.`,
     ),
     ...projects.map(
-      (p) => `Project — ${p.name} (${p.tagline}): ${p.summary} ${p.highlights.map((h) => `${h.title}: ${h.text}`).join(' ')} Stack: ${p.stack.join(', ')}. Repository: ${p.repo}.`,
+      (p) => `Project — ${p.name} (${p.tagline}${p.status ? `; ${p.status.toLowerCase()}` : ''}): ${p.summary} ${p.highlights.map((h) => `${h.title}: ${h.text}`).join(' ')} Stack: ${p.stack.join(', ')}.${p.repo ? ` Repository: ${p.repo}.` : ''}`,
     ),
     `Skills — ${skillGroups.map((g) => `${g.title}: ${g.skills.map((s) => s.name).join(', ')}`).join('; ')}.`,
     ...books.map(

@@ -1,56 +1,57 @@
-import { useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
-import { Github, Linkedin, Mail, Rocket } from 'lucide-react'
+import { useEffect } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ArrowUp } from 'lucide-react'
 import { profile } from '../../data'
-import { scrollToTarget } from '../../lib/scroll'
+import { BUGS, releaseBugs, useBugHunt } from '../../lib/bugHunt'
+import { handleAnchorClick, scrollToTarget } from '../../lib/scroll'
+import { play } from '../../lib/sound'
+import { Bug, showEnding, Tally } from '../ui/Bug'
+import { Stamp } from '../ui/Stamp'
 
 export function Footer() {
-  const [launching, setLaunching] = useState(false)
-  const reduce = useReducedMotion()
+  const { fixed, last } = useBugHunt()
+  const left = BUGS.length - fixed.length
 
-  // ANIMATION: rocket lifts off (with a flame trail), page scrolls to top, rocket returns
-  const launch = () => {
-    if (launching) return
-    setLaunching(true)
-    window.setTimeout(() => scrollToTarget(0), reduce ? 0 : 250)
-    window.setTimeout(() => setLaunching(false), 1600)
-  }
+  // Fixing the last bug down here makes room for the ending: bring it into view once the cross is drawn
+  useEffect(() => {
+    if (left || last !== 'footer') return
+    const id = window.setTimeout(showEnding, 700)
+    return () => window.clearTimeout(id)
+  }, [left, last])
 
   return (
-    <footer className="relative border-t border-line py-10">
-      <div className="container-x flex flex-col items-center justify-between gap-6 sm:flex-row">
-        <p className="font-mono text-xs text-muted">
-          © 2026 {profile.name} · Built with React, Three.js &amp; too much coffee
-        </p>
-        <div className="flex items-center gap-2">
-          <a className="icon-btn h-10 w-10" href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-            <Github size={16} />
-          </a>
-          <a className="icon-btn h-10 w-10" href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-            <Linkedin size={16} />
-          </a>
-          <a className="icon-btn h-10 w-10" href={`mailto:${profile.email}`} aria-label="Email">
-            <Mail size={16} />
-          </a>
-          <button type="button" onClick={launch} className="group ml-2 flex items-center gap-2 rounded-full border border-line px-4 py-2 font-mono text-xs uppercase tracking-widest text-muted transition-colors hover:border-cyan/50 hover:text-cyan" aria-label="Back to top">
-            <span className="relative block h-5 w-5">
-              <motion.span
-                className="absolute inset-0"
-                animate={launching && !reduce ? { y: -70, opacity: 0, rotate: -45 } : { y: 0, opacity: 1, rotate: -45 }}
-                transition={launching ? { duration: 0.8, ease: [0.5, 0, 0.75, 0] } : { duration: 0 }}
-              >
-                <Rocket size={18} className="transition-transform group-hover:-translate-y-0.5" />
-                {launching && !reduce && (
-                  <motion.span
-                    className="absolute left-0 top-4 h-6 w-1.5 rounded-full bg-gradient-to-b from-magenta via-violet to-transparent blur-[1px]"
-                    initial={{ scaleY: 0 }}
-                    animate={{ scaleY: 1 }}
-                  />
-                )}
-              </motion.span>
-            </span>
-            Back to top
-          </button>
+    <footer id="bug-ending" className="bg-paper pb-8 pt-2">
+      <div className="wrap">
+        {/* The bug that got away in the intro ends up down here */}
+        <div className="footer-track"><Bug id="footer" line /></div>
+
+        {left === 0 && (
+          <motion.div className="flex flex-wrap items-center gap-x-10 gap-y-6 pb-12 pt-6" initial="hide" whileInView="show" viewport={{ once: true, amount: 0.4 }} transition={{ delayChildren: 0.2 }} onViewportEnter={() => play('thud', 300)}>
+            <Stamp id="ring-bugs" ring="POWERED BY LOGIC · HAUNTED BY NOTHING · " big="0 bugs" small="For now" tilt={-8} />
+            <div>
+              <h2 className="title text-[clamp(1.6rem,2.8vw,2.5rem)]">You fixed all five.</h2>
+              <p className="mt-2 max-w-[38ch] text-[17px] leading-relaxed text-ink-2">If you notice details like that, we would probably work well together.</p>
+              <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
+                <a href="#contact" onClick={(e) => handleAnchorClick(e, 'contact')} className="btn btn-solid">Let’s Connect</a>
+                <button type="button" onClick={releaseBugs} className="link min-h-11 text-[15px] font-semibold">Let them back in</button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 pr-16 text-[15px] text-mute sm:pr-20">
+          <p>© 2026 {profile.name}. {profile.tagline}</p>
+          <div role="status" className="order-last min-h-[1.7em] w-full text-blue lg:order-none lg:w-auto">
+            <AnimatePresence>
+              {fixed.length > 0 && left > 0 && (
+                <motion.p className="hand flex items-center gap-3 text-[18px]" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ delay: 0.25, duration: 0.35 }}>
+                  <Tally count={fixed.length} className="h-6 shrink-0" />
+                  {fixed.length} fixed, {left} still hiding
+                </motion.p>
+              )}
+            </AnimatePresence>
+          </div>
+          <button type="button" onClick={() => scrollToTarget(0)} className="flex min-h-11 items-center gap-2 font-semibold text-ink transition-colors hover:text-blue">Back to top <ArrowUp size={17} strokeWidth={1.75} /></button>
         </div>
       </div>
     </footer>

@@ -19,6 +19,9 @@ export const profile = {
   firstName: 'Yash',
   initials: 'YS',
   title: 'Backend & AI Engineer',
+  /** Shown under the name in the hero. */
+  headline: 'AI Engineer | Software Developer',
+  tagline: 'Powered by logic, haunted by bugs.',
   email: 'yashsharma959931@gmail.com',
   phone: '+91-8750818173',
   phoneHref: 'tel:+918750818173',
@@ -29,49 +32,62 @@ export const profile = {
   linkedinLabel: 'linkedin.com/in/sharmayash11',
   /** File lives in /public. `resumeDownloadName` is the filename the browser saves it as. */
   resume: asset('/Yash_resume.pdf'),
+  /** Quiet background loop, on until a visitor turns it off. `null` for none. */
+  music: asset('/audio/background.mp3') as string | null,
+  /** Second at which the track is first heard: where its beat comes in. The six seconds before it are nearly silent. */
+  musicStart: 6.15,
+  /** Heard when a bug is missed (giggle) or caught (splat), with no mute. While one is `null`, a generated sound is used. */
+  bugSounds: { giggle: null as string | null, splat: asset('/audio/kill.mp3') as string | null },
   resumeDownloadName: 'Yash_Sharma_Resume.pdf',
-  /** Portrait (in /public/images), made from IMG_20261114_035408.png by scripts/photo-assets.cjs.
-   *  Same photo, trimmed to a square and compressed (the 2.4 MB original is too heavy to serve). */
+  /** Pencil portrait, background removed. Rebuild with scripts/portrait-assets.cjs. */
   photo: {
-    webp800: asset('/images/yash-portrait-800.webp'),
-    webp480: asset('/images/yash-portrait-480.webp'),
-    jpg: asset('/images/yash-portrait-800.jpg'),
-    avatar: asset('/images/yash-avatar.webp'),
-    alt: 'Yash Sharma',
+    large: asset('/images/yash-portrait-1160.webp'),
+    small: asset('/images/yash-portrait-720.webp'),
+    width: 1160,
+    height: 1353,
+    alt: 'Pencil portrait of Yash Sharma in sunglasses, a white shirt and a dark utility vest',
   },
-  /** "Ask about Yash" chatbot avatar, cropped from IMG_20261114_043552.jpg. */
-  chatAvatar: asset('/images/chat-bot-avatar.webp'),
-  /** Rotating typewriter subtitle in the hero. */
-  roles: ['Backend Engineer', 'AI/ML Engineer', 'RAG Systems Builder', 'Author'],
   pitch:
-    'I build scalable async backends and intelligent AI systems — from RAG pipelines to offline-first on-device AI.',
-  /** Shown in the pulsing "currently building" badge. */
+    'I build software that stays up and AI that shows its sources. When something breaks, I stay until I know why.',
+  /** Handwritten note beside the hero portrait. */
   currentlyBuilding: 'PrepMind AI · adaptive exam engine',
+  /** Handwritten note on the other side: two lines. */
+  lookingFor: ['Looking for new experiences', 'and problems worth years, not weeks'],
   languages: ['English', 'Hindi'],
+  /** Large statement that opens the About section. */
+  statement:
+    'I care about the unglamorous engineering that makes AI useful: reliable async APIs, retrieval grounded in verifiable sources, and LLM outputs you can actually depend on.',
+  /** About text, also used by the chat. **Double stars** make bold, *single stars* italic. */
   bio: [
-    'I’m a B.Tech Computer Science student at R.D. Engineering College (CGPA 8.5/10, graduating Aug 2027), based in Ghaziabad, Delhi-NCR.',
-    'I care about the unglamorous parts that make AI useful: async APIs that don’t fall over, retrieval that cites its sources, and systems that keep working when the network doesn’t.',
-    'When I’m not shipping backends, I write about AI — I co-authored “Code in Python, Think in AI” and I’m writing Volume 2.',
+    'I’m a Computer Science undergraduate at R.D. Engineering College, Ghaziabad, graduating in August 2027. From February to August 2026, I worked as an AI/ML Engineer Intern at Tridevum Technologies, building asynchronous FastAPI services and retrieval pipelines.',
+    'My work revolves around building practical software with AI at its core. Two projects reflect this best:',
+    '**PrepMind AI** is a JEE preparation platform that grounds its answers in textbook content, allowing students to trace explanations back to their sources.',
+    '**CODEREVEAL** analyzes code repositories and maps how their components connect, helping developers understand unfamiliar codebases.',
+    'Beyond engineering, I enjoy writing and sharing technical knowledge. I co-authored *Code in Python, Think in AI*, a book that takes readers from Python fundamentals to practical AI development. I’m currently working on Volume 2, focused on the end-to-end machine learning lifecycle.',
   ],
 }
+
+/** The bio without its bold and italic marks. */
+export const plainBio = profile.bio.map((p) => p.replace(/\*+/g, ''))
 
 export type NavItem = { id: string; label: string }
 export const navItems: NavItem[] = [
   { id: 'home', label: 'Home' },
   { id: 'about', label: 'About' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'projects', label: 'Projects' },
   { id: 'skills', label: 'Skills' },
+  { id: 'projects', label: 'Projects' },
   { id: 'books', label: 'Books' },
+  { id: 'experience', label: 'Journey' },
   { id: 'contact', label: 'Contact' },
 ]
 
-export type Stat = { value: number; decimals?: number; suffix?: string; label: string }
-export const stats: Stat[] = [
-  { value: 8.5, decimals: 1, label: 'CGPA / 10' },
-  { value: 3, suffix: '+', label: 'AI projects' },
-  { value: 129, label: 'PDFs indexed for RAG' },
-  { value: 2, label: 'Books' },
+/** Fact column in the About section. */
+export const facts: { label: string; value: string }[] = [
+  { label: 'Based in', value: 'Ghaziabad, Delhi-NCR' },
+  { label: 'CGPA', value: '8.5 / 10' },
+  { label: 'Books', value: '1 published, 1 in progress' },
+  { label: 'Speaks', value: 'English, Hindi' },
+  { label: 'Open to', value: 'Internships, SDE / AI roles, freelance' },
 ]
 
 export type Experience = {
@@ -86,7 +102,7 @@ export type Experience = {
 export const experience: Experience[] = [
   {
     role: 'AI/ML Engineer Intern',
-    company: 'Tridevum Technology',
+    company: 'Tridevum Technologies',
     period: '02/2026 – 08/2026',
     location: 'Delhi-NCR, India',
     type: 'Internship',
@@ -108,24 +124,22 @@ export const experience: Experience[] = [
   },
 ]
 
-export type ProjectCategory = 'AI' | 'Backend' | 'Frontend'
+export type Shot = { src: string; alt: string; caption: string; width: number; height: number }
 export type Project = {
+  /** Stable key. The chatbot looks projects up by id, so the order below can change freely. */
   id: string
   name: string
   tagline: string
   summary: string
+  status?: string
   highlights: { title: string; text: string }[]
   stack: string[]
-  categories: ProjectCategory[]
-  /** Clicking the card opens this repository. */
-  repo: string
-  /** Set to a URL once a live deployment exists; the button shows "Demo soon" until then. */
+  /** Leave out when the repository should not be linked publicly. */
+  repo?: string
+  /** Set to a URL once a live deployment exists. Nothing is shown until then. */
   demo?: string
-  /** Two colours used by the card's animated preview. */
-  accent: [string, string]
-  /** Preview animation style on the card. */
-  preview: 'chat' | 'wave'
-  metrics: { value: string; label: string }[]
+  /** Real screenshots; the first one is the card cover. Without them a drawn illustration is used. */
+  shots?: Shot[]
 }
 
 export const projects: Project[] = [
@@ -138,11 +152,11 @@ export const projects: Project[] = [
     highlights: [
       {
         title: 'RAG tutor on LangGraph',
-        text: 'Query rewriting → pgvector retrieval → grounding check over 129 NCERT/JEE PDFs, with page-level citations and live answer streaming over Server-Sent Events.',
+        text: 'Query rewriting, pgvector retrieval and a grounding check over 129 NCERT/JEE PDFs, with page-level citations and live answer streaming over Server-Sent Events.',
       },
       {
         title: 'Daily practice with streaks',
-        text: 'A personalised set of 20 questions every day — 14 from weak topics, 6 for revision — driven by per-chapter weakness tracking and a streak system.',
+        text: 'A personalised set of 20 questions every day, 14 from weak topics and 6 for revision, driven by per-chapter weakness tracking and a streak system.',
       },
       {
         title: 'Adaptive exam simulator',
@@ -150,119 +164,152 @@ export const projects: Project[] = [
       },
     ],
     stack: ['Python', 'FastAPI', 'LangGraph', 'PostgreSQL', 'pgvector', 'React', 'TypeScript'],
-    categories: ['AI', 'Backend'],
     repo: 'https://github.com/Yash-041/PrepMind',
-    accent: ['#00F0FF', '#8B5CF6'],
-    preview: 'chat',
-    metrics: [
-      { value: '129', label: 'PDFs indexed' },
-      { value: '75Q', label: 'Mock exam' },
-      { value: 'SSE', label: 'Streaming' },
+    shots: [
+      { src: asset('/images/prepmind/overview.webp'), alt: 'PrepMind AI application overview: the AI chatbot answering a physics question with three textbook sources, beside the menu of study tools', caption: 'Application overview', width: 1600, height: 1000 },
+      { src: asset('/images/prepmind/answer.webp'), alt: 'PrepMind AI answering a chemistry question with numbered textbook citations', caption: 'Every answer lists the textbook pages behind it', width: 1043, height: 806 },
+      { src: asset('/images/prepmind/exam.webp'), alt: 'PrepMind AI exam simulator showing a physics question, timer and question palette', caption: 'The 75-question JEE Main mock, timer running', width: 1550, height: 862 },
+      { src: asset('/images/prepmind/daily.webp'), alt: 'PrepMind AI daily practice screen', caption: 'The daily set of 20 questions', width: 1600, height: 1000 },
+      { src: asset('/images/prepmind/progress.webp'), alt: 'PrepMind AI progress dashboard with subject accuracy and weak topics', caption: 'Progress, with the weakest topics first', width: 1600, height: 1000 },
     ],
   },
   {
-    id: 'hcare',
-    name: 'HCare',
-    tagline: 'Offline-First Clinical Documentation & On-Device AI',
+    id: 'codereveal',
+    name: 'CODEREVEAL',
+    tagline: 'AI Codebase Intelligence',
+    status: 'In development',
     summary:
-      'Clinical notes captured by voice and camera, structured by on-device AI and synced securely — with no network required.',
+      'Point it at a GitHub repository and it maps the architecture, traces how a request flows and shows what a change could break.',
     highlights: [
       {
-        title: 'Multimodal clinical capture',
-        text: 'Async Web Worker inference pipeline — Whisper speech-to-text, image preprocessing, OCR, local LLM and embeddings — transcribes voice notes and digitizes lab reports fully offline.',
+        title: 'Automated codebase intelligence',
+        text: 'Developing a repository analysis engine that identifies languages, frameworks, modules, classes, functions and dependencies using AST-based static analysis and code parsing.',
       },
       {
-        title: 'Hybrid case-file extraction',
-        text: 'Deterministic rules + medical lexicons + local LLM generation populate patient records with field-level provenance and a human-in-the-loop review queue.',
+        title: 'Architecture and execution flow',
+        text: 'Building an interactive architecture explorer for frontend, backend, database, API and external service relationships, with source-grounded explanations and end-to-end flow tracing.',
       },
       {
-        title: 'Encrypted offline sync',
-        text: 'Client-side cryptographic vault and encrypted blob store over IndexedDB, background sync with diff/merge conflict resolution, RBAC and audit logging.',
+        title: 'Code understanding and change impact',
+        text: 'Implementing a hybrid retrieval engine that combines semantic search, lexical retrieval and dependency graph traversal to answer codebase questions and find components a change may affect.',
       },
     ],
-    stack: ['TypeScript', 'React', 'Vite', 'Web Workers', 'Whisper', 'IndexedDB', 'Python', 'SQL', 'Docker'],
-    categories: ['AI', 'Frontend'],
-    repo: 'https://github.com/Yash-041/HCare',
-    accent: ['#FF2E97', '#8B5CF6'],
-    preview: 'wave',
-    metrics: [
-      { value: '100%', label: 'Offline' },
-      { value: 'E2E', label: 'Encrypted' },
-      { value: 'HITL', label: 'Review' },
+    stack: ['Python', 'FastAPI', 'React', 'TypeScript', 'PostgreSQL', 'pgvector', 'Tree-sitter', 'LangGraph', 'OpenAI API', 'Docker'],
+    repo: 'https://github.com/Yash-041/AI-CODEBASE-INTELLIGENCE-PROGRAM',
+  },
+  {
+    id: 'portfolio',
+    name: 'This Portfolio',
+    tagline: 'Interactive personal website',
+    summary: 'The site you are on. A pencil draws my portrait as it opens, and an assistant answers questions about my work.',
+    highlights: [
+      { title: 'A portrait drawn live', text: 'The pencil follows outlines traced from the original drawing, then shades it in on an HTML canvas. Every mark comes from the tip.' },
+      { title: 'Ask about Yash', text: 'A chat assistant that answers from the same content file as the page. It can stream replies from a language model through a serverless function, and falls back to built-in answers when no server is available.' },
+      { title: 'Built for everyone', text: 'Works by keyboard and on small screens, respects reduced motion, and has a light and a dark theme. GitHub Actions publishes it on every push.' },
     ],
+    stack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Framer Motion', 'HTML Canvas', 'GitHub Actions'],
+    repo: 'https://github.com/Yash-041/Yash-Portfolio',
+    shots: [
+      { src: asset('/images/portfolio/home.webp'), alt: 'Home page of this portfolio with the pencil portrait between the words Yash and Sharma', caption: 'The home page', width: 1440, height: 900 },
+      { src: asset('/images/portfolio/intro.webp'), alt: 'Opening animation with a black and red pencil shading in the portrait', caption: 'The pencil shading the portrait', width: 1440, height: 900 },
+      { src: asset('/images/portfolio/journey.webp'), alt: 'Timeline of work and education with a small red bug walking down the line, beside a list of current focus areas', caption: 'The timeline fills in as you scroll', width: 1440, height: 900 },
+      { src: asset('/images/portfolio/chat.webp'), alt: 'Chat assistant answering a question about PrepMind AI', caption: 'The assistant answering a question', width: 1440, height: 900 },
+    ],
+  },
+  {
+    id: 'face-recognition',
+    name: 'Face Recognition',
+    tagline: 'Computer vision in Python',
+    summary: 'Captures a face from the webcam, scores how sharp the frame is and matches it against stored images.',
+    highlights: [
+      { title: 'Live capture', text: 'OpenCV finds faces in the webcam feed, draws a box around each one and scores sharpness, so the best frame is kept.' },
+      { title: 'Matching', text: 'DeepFace with the ArcFace model turns faces into embeddings, which are compared using cosine similarity.' },
+    ],
+    stack: ['Python', 'OpenCV', 'DeepFace', 'scikit-learn', 'NumPy'],
+    repo: 'https://github.com/Yash-041/Face_Recognition_Project',
+  },
+  {
+    id: 'spam-detector',
+    name: 'Spam Detector',
+    tagline: 'Machine learning in Python',
+    summary: 'A Naive Bayes classifier that learns from labelled emails and decides whether a new one is spam.',
+    highlights: [
+      { title: 'Text to numbers', text: 'Cleans the messages and turns them into features with TF-IDF before training.' },
+      { title: 'Measured', text: 'Reports accuracy, precision and recall, and saves a confusion matrix chart.' },
+      { title: 'Same repository', text: 'Also holds an expense tracker that reads a CSV and writes spending charts and a report with Pandas and Matplotlib.' },
+    ],
+    stack: ['Python', 'scikit-learn', 'Pandas', 'NumPy', 'Matplotlib'],
+    repo: 'https://github.com/Yash-041/Project_OTT',
+  },
+  {
+    id: 'otp-verification',
+    name: 'OTP Verification',
+    tagline: 'Java web application',
+    summary: 'Emails a six-digit code to the visitor and checks it against their session before letting them through.',
+    highlights: [
+      { title: 'Send', text: 'A Java servlet generates the six-digit code and emails it over SMTP with Jakarta Mail.' },
+      { title: 'Verify', text: 'The code is kept in the server session, compared on submit and removed once it has been used.' },
+    ],
+    stack: ['Java', 'Servlets', 'JSP', 'Jakarta Mail'],
+    // Repository intentionally not linked for now.
   },
 ]
 
-export type Skill = { name: string; level: number }
-export type SkillGroup = { title: string; icon: 'code' | 'database' | 'brain' | 'flask' | 'terminal'; skills: Skill[] }
+export type Skill = { name: string; /** Where it was used; shown on hover. */ usedIn?: string }
+export type SkillGroup = { title: string; skills: Skill[] }
 
-/** `level` (0–100) drives the progress rings — a self-assessment, adjust freely. */
+const INTERNSHIP = 'Tridevum Technologies'
 export const skillGroups: SkillGroup[] = [
   {
-    title: 'Core Development',
-    icon: 'code',
+    title: 'Languages',
     skills: [
-      { name: 'Python', level: 92 },
-      { name: 'Java', level: 75 },
-      { name: 'DSA', level: 80 },
-      { name: 'SQL', level: 85 },
-      { name: 'OOP', level: 85 },
-      { name: 'RESTful Microservices', level: 85 },
-      { name: 'AsyncIO', level: 82 },
+      { name: 'Python', usedIn: `PrepMind AI, CODEREVEAL, ${INTERNSHIP}` },
+      { name: 'Java', usedIn: 'OTP Verification' },
+      { name: 'SQL', usedIn: 'PrepMind AI, CODEREVEAL' },
+      { name: 'TypeScript', usedIn: 'PrepMind AI, CODEREVEAL, This Portfolio' },
     ],
   },
   {
-    title: 'Data Storage',
-    icon: 'database',
+    title: 'AI / ML',
     skills: [
-      { name: 'PostgreSQL', level: 84 },
-      { name: 'MySQL', level: 78 },
-      { name: 'ChromaDB', level: 82 },
-      { name: 'FAISS', level: 74 },
+      { name: 'RAG Pipelines', usedIn: `PrepMind AI, ${INTERNSHIP}` },
+      { name: 'LangGraph', usedIn: 'PrepMind AI' },
+      { name: 'LangChain' },
+      { name: 'OpenAI API', usedIn: INTERNSHIP },
+      { name: 'Gemini API', usedIn: INTERNSHIP },
+      { name: 'ChromaDB', usedIn: INTERNSHIP },
+      { name: 'FAISS' },
+      { name: 'pgvector', usedIn: 'PrepMind AI, CODEREVEAL' },
+      { name: 'scikit-learn', usedIn: 'Spam Detector, Face Recognition' },
     ],
   },
   {
-    title: 'AI / GenAI',
-    icon: 'brain',
+    title: 'Backend & database',
     skills: [
-      { name: 'FastAPI', level: 90 },
-      { name: 'LangChain', level: 82 },
-      { name: 'LangGraph', level: 84 },
-      { name: 'RAG Pipelines', level: 88 },
+      { name: 'FastAPI', usedIn: `PrepMind AI, CODEREVEAL, ${INTERNSHIP}` },
+      { name: 'AsyncIO', usedIn: INTERNSHIP },
+      { name: 'RESTful Microservices', usedIn: INTERNSHIP },
+      { name: 'PostgreSQL', usedIn: 'PrepMind AI, CODEREVEAL' },
+      { name: 'MySQL' },
+      { name: 'React', usedIn: 'PrepMind AI, CODEREVEAL, This Portfolio' },
+      { name: 'Streamlit', usedIn: INTERNSHIP },
     ],
   },
   {
-    title: 'Testing & Deployment',
-    icon: 'flask',
+    title: 'Tools & fundamentals',
     skills: [
-      { name: 'Unit Testing', level: 76 },
-      { name: 'Docker', level: 78 },
-      { name: 'CI/CD Basics', level: 68 },
-      { name: 'Git/GitHub', level: 86 },
-      { name: 'Postman', level: 84 },
+      { name: 'DSA' },
+      { name: 'OOP' },
+      { name: 'Unit Testing' },
+      { name: 'Docker', usedIn: 'CODEREVEAL' },
+      { name: 'CI/CD Basics', usedIn: 'This Portfolio, which deploys itself on every push' },
+      { name: 'Git/GitHub', usedIn: 'Every project here' },
+      { name: 'Postman' },
+      { name: 'Linux Administration' },
+      { name: 'VS Code' },
+      { name: 'Tree-sitter', usedIn: 'CODEREVEAL' },
     ],
   },
-  {
-    title: 'DevOps & Tooling',
-    icon: 'terminal',
-    skills: [
-      { name: 'Linux Administration', level: 72 },
-      { name: 'VS Code', level: 90 },
-    ],
-  },
-]
-
-/** Words orbiting in the 3D skill sphere. */
-export const skillCloud = [
-  'Python', 'FastAPI', 'LangGraph', 'LangChain', 'RAG', 'pgvector', 'PostgreSQL', 'ChromaDB',
-  'FAISS', 'AsyncIO', 'Docker', 'Java', 'SQL', 'MySQL', 'Whisper', 'OpenAI', 'Gemini',
-  'React', 'TypeScript', 'Linux', 'Git', 'Postman', 'SSE', 'IndexedDB', 'Streamlit', 'DSA',
-]
-
-/** Infinite marquee strip. */
-export const marqueeTech = [
-  'Python', 'FastAPI', 'LangGraph', 'LangChain', 'PostgreSQL', 'pgvector', 'ChromaDB', 'FAISS',
-  'Docker', 'React', 'TypeScript', 'Whisper', 'OpenAI', 'Gemini', 'Linux', 'Git',
 ]
 
 export type Book = {
@@ -287,7 +334,7 @@ export const books: Book[] = [
     status: 'Published',
     role: 'Co-author with Kripa Shankar Sharma',
     description:
-      'Bridges Python fundamentals — OOP and async design — with practical AI mental models and algorithm design. Hands-on code examples and structured problem sets take readers from basic scripting to production-grade practice.',
+      'Bridges Python fundamentals (OOP, async design) with practical AI mental models and algorithm design. Hands-on code examples and structured problem sets take readers from basic scripting to production-grade practice.',
     topics: ['Python fundamentals', 'OOP & async design', 'AI mental models', 'Algorithm design', 'Problem sets'],
     cover: asset('/books/code-in-python-think-in-ai-vol-1.jpg'),
     link: 'https://amzn.in/d/07JYtqNm',
@@ -300,7 +347,7 @@ export const books: Book[] = [
     status: 'In progress',
     role: 'Author · upcoming',
     description:
-      'An end-to-end guide to enterprise ML lifecycles — data quality, feature pipelines, experiment tracking and model monitoring — with capstones on FastAPI model serving, Docker, GenAI, RAG and agentic systems.',
+      'An end-to-end guide to enterprise ML lifecycles (data quality, feature pipelines, experiment tracking, model monitoring) with capstones on FastAPI model serving, Docker, GenAI, RAG and agentic systems.',
     topics: ['ML lifecycles', 'Feature pipelines', 'FastAPI serving', 'Docker', 'RAG & agents'],
   },
 ]
@@ -328,13 +375,4 @@ export const education: Education[] = [
     period: '2020 – 2021',
     place: 'Ghaziabad',
   },
-]
-
-/** Lines typed by the boot intro. */
-export const bootLines = [
-  'Initializing neural core...',
-  'Mounting async runtime [FastAPI]...',
-  'Indexing 129 documents into vector store...',
-  'Loading projects...',
-  'Ready.',
 ]

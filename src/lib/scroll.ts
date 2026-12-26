@@ -8,14 +8,20 @@ export const setLenis = (instance: Lenis | null) => {
   lenis = instance
 }
 
-const NAV_OFFSET = -88
-
 /** Smooth-scroll to a section id (or 0 for the top), with or without Lenis. */
 export function scrollToTarget(target: string | 0) {
   const el = target === 0 ? null : document.getElementById(target)
   if (target !== 0 && !el) return
   if (lenis) {
-    lenis.scrollTo(el ?? 0, { offset: el ? NAV_OFFSET : 0, duration: 1.4 })
+    // Lenis already honours each section's scroll-margin (index.css)
+    lenis.scrollTo(el ?? 0, {
+      duration: 1.4,
+      onComplete: () => {
+        // Something above may have loaded on the way and moved the section: land on it anyway
+        const off = el ? el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).scrollMarginTop) : 0
+        if (el && Math.abs(off) > 4) lenis?.scrollTo(el, { duration: 0.4 })
+      },
+    })
   } else if (el) {
     el.scrollIntoView({ block: 'start' })
   } else {

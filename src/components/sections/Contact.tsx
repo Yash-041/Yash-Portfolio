@@ -1,203 +1,101 @@
-import { useState, type FormEvent } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUpRight, Github, Linkedin, Loader2, Mail, Phone, Send } from 'lucide-react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
+import { ArrowUpRight } from 'lucide-react'
 import { profile } from '../../data'
-import { HudCorners } from '../ui/HudCorners'
-import { Magnetic } from '../ui/Magnetic'
-import { SectionHeading } from '../ui/SectionHeading'
-import { TerminalWidget } from './TerminalWidget'
+import { LineReveal, Reveal } from '../ui/Reveal'
+import { ContactForm } from './ContactForm'
 
-type Status = 'idle' | 'sending' | 'sent' | 'error'
-type Errors = Partial<Record<'name' | 'email' | 'message', string>>
+type Kind = 'github' | 'linkedin' | 'email'
+const PLAY_MS = 750 // short enough for browsers to still treat the new tab as the visitor's click
 
-const ENDPOINT = import.meta.env.VITE_FORMSPREE_ENDPOINT as string | undefined
+/** GitHub types a command, LinkedIn connects people, email sends an envelope. */
+function Act({ kind, value }: { kind: Kind; value: string }) {
+  const [typed, setTyped] = useState(0)
+  const command = `git open ${profile.githubUser}`
+  useEffect(() => {
+    if (kind !== 'github') return
+    const id = window.setInterval(() => setTyped((n) => n + 1), 32)
+    return () => window.clearInterval(id)
+  }, [kind])
 
-/** ANIMATION: success state — check mark draws itself, particles burst outward. */
-function Success({ onReset, viaMail }: { onReset: () => void; viaMail: boolean }) {
+  if (kind === 'github') return <span className="font-mono">{command.slice(0, typed)}<span className="caret">_</span></span>
+  if (kind === 'linkedin') {
+    const nodes = [[8, 26], [70, 8], [128, 28], [190, 10], [250, 24]]
+    return (
+      <svg viewBox="0 0 260 36" className="h-7" aria-hidden="true">
+        <motion.path d={`M${nodes.map((n) => n.join(' ')).join('L')}`} fill="none" stroke="#fff" strokeWidth="2.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.55, ease: 'easeInOut' }} />
+        {nodes.map(([x, y], i) => <motion.circle key={x} cx={x} cy={y} r="6.5" fill="#fff" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: i * 0.12, duration: 0.2 }} />)}
+      </svg>
+    )
+  }
   return (
-    <motion.div
-      key="success"
-      initial={{ opacity: 0, scale: 0.9 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0 }}
-      className="flex min-h-[420px] flex-col items-center justify-center text-center"
-      role="status"
-    >
-      <div className="relative">
-        {Array.from({ length: 12 }, (_, i) => {
-          const angle = (i / 12) * Math.PI * 2
-          return (
-            <motion.span
-              key={i}
-              className="absolute left-1/2 top-1/2 h-1.5 w-1.5 rounded-full"
-              style={{ background: ['var(--cyan)', 'var(--violet)', 'var(--magenta)'][i % 3] }}
-              initial={{ x: 0, y: 0, opacity: 1 }}
-              animate={{ x: Math.cos(angle) * 70, y: Math.sin(angle) * 70, opacity: 0 }}
-              transition={{ duration: 0.9, ease: 'easeOut', delay: 0.2 }}
-            />
-          )
-        })}
-        <svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true">
-          <motion.circle cx="44" cy="44" r="40" fill="none" stroke="var(--cyan)" strokeWidth="2.5"
-            initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.6 }} />
-          <motion.path d="M28 45 L39 56 L61 33" fill="none" stroke="var(--cyan)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"
-            initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.4, delay: 0.5 }} />
-        </svg>
-      </div>
-      <h3 className="mt-6 text-2xl font-bold">{viaMail ? 'Draft ready!' : 'Message sent!'}</h3>
-      <p className="mt-2 max-w-xs text-muted">
-        {viaMail ? 'Your email app opened with the message — just hit send.' : 'Thanks for reaching out. I’ll reply within a day or two.'}
-      </p>
-      <button type="button" onClick={onReset} className="link-sweep mt-6 pb-0.5 text-sm text-cyan">
-        Send another message
-      </button>
-    </motion.div>
+    <span className="flex items-center gap-3 overflow-hidden">
+      <motion.svg viewBox="0 0 40 28" className="h-6 shrink-0" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinejoin="round" aria-hidden="true" animate={{ x: [0, -6, 320], y: [0, 0, -16], rotate: [0, 0, -8] }} transition={{ duration: 0.7, times: [0, 0.3, 1], ease: 'easeIn' }}>
+        <path d="M2 2H38V26H2Z" />
+        <motion.path initial={{ d: 'M2 2L20 -10 38 2' }} animate={{ d: 'M2 2L20 16 38 2' }} transition={{ duration: 0.2 }} />
+      </motion.svg>
+      <motion.span animate={{ opacity: [1, 0] }} transition={{ duration: 0.3 }}>{value}</motion.span>
+    </span>
+  )
+}
+
+function Channel({ kind, label, value, href }: { kind: Kind; label: string; value: string; href: string }) {
+  const [busy, setBusy] = useState(false)
+  const timer = useRef(0)
+  const reduce = useReducedMotion()
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+
+  const onClick = (e: MouseEvent) => {
+    if (reduce || e.metaKey || e.ctrlKey || e.shiftKey) return // let the browser do what was asked
+    e.preventDefault()
+    if (busy) return
+    setBusy(true)
+    timer.current = window.setTimeout(() => {
+      setBusy(false)
+      if (kind === 'email') {
+        window.location.href = href
+        return
+      }
+      const tab = window.open(href, '_blank')
+      if (tab) tab.opener = null
+      else window.location.href = href // pop-up blocked: open it here instead
+    }, PLAY_MS)
+  }
+  return (
+    <li className="border-b border-white/35 first:border-t">
+      <a href={href} onClick={onClick} {...(kind === 'email' ? {} : { target: '_blank', rel: 'noopener noreferrer' })} className="group block py-5 focus-visible:outline-white sm:py-6">
+        <span className="flex items-center justify-between gap-4">
+          <span className="title text-[clamp(1.6rem,3vw,2.5rem)] transition-transform duration-300 ease-draw group-hover:translate-x-2">{label}</span>
+          <ArrowUpRight size={28} strokeWidth={1.75} className="shrink-0 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" aria-hidden="true" />
+        </span>
+        <span className="mt-1 flex h-7 items-center overflow-hidden text-[17px]">{busy ? <Act kind={kind} value={value} /> : <span className="truncate">{value}</span>}</span>
+      </a>
+    </li>
   )
 }
 
 export function Contact() {
-  const [status, setStatus] = useState<Status>('idle')
-  const [errors, setErrors] = useState<Errors>({})
-
-  const submit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    const form = e.currentTarget
-    const data = new FormData(form)
-    const name = String(data.get('name') ?? '').trim()
-    const email = String(data.get('email') ?? '').trim()
-    const message = String(data.get('message') ?? '').trim()
-    const next: Errors = {}
-    if (!name) next.name = 'Please tell me your name.'
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = 'That email doesn’t look right.'
-    if (message.length < 10) next.message = 'A little more detail, please (10+ characters).'
-    setErrors(next)
-    if (Object.keys(next).length) return
-
-    if (!ENDPOINT) {
-      // No form backend configured: open a prefilled email draft instead
-      const subject = encodeURIComponent(`Portfolio enquiry from ${name}`)
-      const body = encodeURIComponent(`${message}\n\n— ${name} (${email})`)
-      window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`
-      setStatus('sent')
-      form.reset()
-      return
-    }
-    setStatus('sending')
-    try {
-      const res = await fetch(ENDPOINT, { method: 'POST', body: data, headers: { Accept: 'application/json' } })
-      if (!res.ok) throw new Error(String(res.status))
-      setStatus('sent')
-      form.reset()
-    } catch {
-      setStatus('error')
-    }
-  }
-
-  const links = [
-    { icon: Mail, label: 'Email', value: profile.email, href: `mailto:${profile.email}` },
-    { icon: Phone, label: 'Phone', value: profile.phone, href: profile.phoneHref },
-    { icon: Linkedin, label: 'LinkedIn', value: profile.linkedinLabel, href: profile.linkedin, external: true },
-    { icon: Github, label: 'GitHub', value: `github.com/${profile.githubUser}`, href: profile.github, external: true },
-  ]
-
   return (
-    <section id="contact" className="relative py-28 sm:py-36">
-      <div className="container-x">
-        <SectionHeading
-          index="07"
-          label="Contact"
-          title="Let’s build"
-          highlight="something."
-          description="Have a role, a project or just a question about RAG? My inbox is open."
-        />
-
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr]">
-          <div className="space-y-6">
-            <ul className="space-y-3">
-              {links.map(({ icon: Icon, label, value, href, external }) => (
-                <li key={label}>
-                  <a
-                    href={href}
-                    {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                    className="glass glass-hover group flex items-center gap-4 rounded-2xl p-4"
-                  >
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-cyan/20 to-violet/20 text-cyan transition-transform group-hover:scale-110">
-                      <Icon size={19} aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-mono text-[10px] uppercase tracking-widest text-muted">{label}</span>
-                      <span className="block truncate font-medium text-fg">{value}</span>
-                    </span>
-                    <ArrowUpRight size={18} className="text-muted transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-cyan" aria-hidden="true" />
-                  </a>
-                </li>
-              ))}
+    <section id="contact" className="contact-ground relative pb-24 pt-16 sm:pb-32 sm:pt-24">
+      <div className="wrap">
+        <LineReveal lines={['LET’S BUILD', 'SOMETHING', 'GREAT.']} className="display text-[clamp(2.7rem,10.6vw,10rem)] !leading-[0.88]" />
+        <svg viewBox="0 0 400 26" className="mt-[clamp(0.6rem,1.6vw,1.5rem)] w-[clamp(9.4rem,37vw,35rem)]" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" aria-hidden="true">
+          <motion.path d="M4 13C90 5 230 4 394 9 300 10 190 14 118 21" initial={{ pathLength: 0, opacity: 0 }} whileInView={{ pathLength: 1, opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.75, duration: 0.7, ease: 'easeInOut', opacity: { delay: 0.75, duration: 0.01 } }} />
+        </svg>
+        <div className="mt-14 grid gap-x-20 gap-y-14 sm:mt-20 lg:grid-cols-2">
+          <div>
+            <p className="max-w-[38ch] text-lg leading-relaxed sm:text-xl">Have a role, a freelance project or just a question about RAG? My inbox is open.</p>
+            <ul className="mt-10">
+              <Channel kind="github" label="GitHub" value={`github.com/${profile.githubUser}`} href={profile.github} />
+              <Channel kind="linkedin" label="LinkedIn" value={profile.linkedinLabel} href={profile.linkedin} />
+              <Channel kind="email" label="Email" value={profile.email} href={`mailto:${profile.email}`} />
             </ul>
-            <TerminalWidget />
+            <p className="mt-7 flex flex-wrap gap-x-8 gap-y-3 text-[17px]">
+              <a href={profile.phoneHref} className="underline decoration-white/50 underline-offset-4 hover:decoration-white">{profile.phone}</a>
+              <a href={profile.resume} download={profile.resumeDownloadName} className="underline decoration-white/50 underline-offset-4 hover:decoration-white">Download resume</a>
+            </p>
           </div>
-
-          <div className="glass group relative p-6 sm:p-10">
-            <HudCorners />
-            <AnimatePresence mode="wait">
-              {status === 'sent' ? (
-                <Success onReset={() => setStatus('idle')} viaMail={!ENDPOINT} />
-              ) : (
-                <motion.form key="form" onSubmit={submit} noValidate initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-5">
-                  <p className="mono-label">{'// send_message()'}</p>
-                  {([
-                    { id: 'name', label: 'Your name', type: 'text', auto: 'name' },
-                    { id: 'email', label: 'Email address', type: 'email', auto: 'email' },
-                  ] as const).map((f) => (
-                    <div key={f.id}>
-                      <div className="field">
-                        <input
-                          id={f.id}
-                          name={f.id}
-                          type={f.type}
-                          autoComplete={f.auto}
-                          placeholder=" "
-                          required
-                          aria-invalid={Boolean(errors[f.id])}
-                          aria-describedby={errors[f.id] ? `${f.id}-err` : undefined}
-                        />
-                        <label htmlFor={f.id}>{f.label}</label>
-                      </div>
-                      {errors[f.id] && <p id={`${f.id}-err`} className="mt-1.5 text-xs text-magenta">{errors[f.id]}</p>}
-                    </div>
-                  ))}
-                  <div>
-                    <div className="field">
-                      <textarea
-                        id="message"
-                        name="message"
-                        rows={5}
-                        placeholder=" "
-                        required
-                        aria-invalid={Boolean(errors.message)}
-                        aria-describedby={errors.message ? 'message-err' : undefined}
-                      />
-                      <label htmlFor="message">Your message</label>
-                    </div>
-                    {errors.message && <p id="message-err" className="mt-1.5 text-xs text-magenta">{errors.message}</p>}
-                  </div>
-                  {/* Honeypot for Formspree spam filtering */}
-                  <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
-
-                  {status === 'error' && (
-                    <p role="alert" className="text-sm text-magenta">
-                      Couldn’t send right now — please email me directly at {profile.email}.
-                    </p>
-                  )}
-                  <Magnetic strength={0.2}>
-                    <button type="submit" disabled={status === 'sending'} className="btn btn-primary disabled:opacity-60">
-                      {status === 'sending' ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
-                      {status === 'sending' ? 'Sending…' : 'Send Message'}
-                    </button>
-                  </Magnetic>
-                </motion.form>
-              )}
-            </AnimatePresence>
-          </div>
+          <Reveal><div className="rounded-[18px] bg-sheet p-6 text-ink sm:p-10"><ContactForm /></div></Reveal>
         </div>
       </div>
     </section>

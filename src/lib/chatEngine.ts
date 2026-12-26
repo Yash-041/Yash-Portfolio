@@ -1,4 +1,4 @@
-import { books, education, experience, profile, projects, skillGroups } from '../data'
+import { plainBio, books, education, experience, profile, projects, skillGroups } from '../data'
 
 /**
  * "Ask about Yash" answer engine.
@@ -16,31 +16,33 @@ export interface ChatProvider {
   reply(messages: ChatMessage[], onText?: (textSoFar: string) => void): Promise<ChatReply>
 }
 
+const project = (id: string) => projects.find((p) => p.id === id)!
+const details = (id: string) => {
+  const p = project(id)
+  return `${p.name} (${p.tagline}). ${p.summary}\n${p.highlights.map((h) => `• ${h.title}: ${h.text}`).join('\n')}${p.repo ? `\nRepo: ${p.repo}` : ''}`
+}
+
 type Intent = { test: RegExp; answer: () => string }
 
 const intents: Intent[] = [
   {
     test: /\b(hi|hello|hey|yo|namaste)\b/i,
-    answer: () => `Hey! 👋 I can tell you about ${profile.firstName}'s projects, internship, skills, books or how to contact him.`,
+    answer: () => `Hello! I can tell you about ${profile.firstName}'s projects, internship, skills, books or how to contact him.`,
+  },
+  { test: /prepmind|jee|tutor|exam/i, answer: () => details('prepmind') },
+  { test: /code\s?reveal|codebase|architecture/i, answer: () => details('codereveal') },
+  { test: /^(?!.*projects).*(portfolio|website|this site)/i, answer: () => details('portfolio') },
+  { test: /face|recogni[sz]|opencv|vision/i, answer: () => details('face-recognition') },
+  { test: /spam|naive|expense/i, answer: () => details('spam-detector') },
+  { test: /\botp\b|servlet/i, answer: () => details('otp-verification') },
+  {
+    test: /who (is|are)|about (yash|him|you)|introduce/i,
+    answer: () => `${plainBio.join('\n\n')}\n\nAsk me about his projects, skills or how to reach him.`,
   },
   {
-    test: /prepmind|jee|tutor|exam/i,
-    answer: () => {
-      const p = projects[0]
-      return `${p.name} is ${p.tagline.toLowerCase()}. ${p.highlights.map((h) => `• ${h.title}: ${h.text}`).join('\n')}\nRepo: ${p.repo}`
-    },
-  },
-  {
-    test: /hcare|clinic|medical|health|offline|whisper/i,
-    answer: () => {
-      const p = projects[1]
-      return `${p.name} is an ${p.tagline.toLowerCase()} platform. ${p.highlights.map((h) => `• ${h.title}: ${h.text}`).join('\n')}\nRepo: ${p.repo}`
-    },
-  },
-  {
-    test: /project|built|build|portfolio|work on/i,
+    test: /project|built|build|work on/i,
     answer: () =>
-      `His flagship projects:\n${projects.map((p) => `• ${p.name} — ${p.tagline}`).join('\n')}\nAsk about either one for details!`,
+      `His projects:\n${projects.map((p) => `• ${p.name} — ${p.tagline}`).join('\n')}\nAsk about any of them for details.`,
   },
   {
     test: /intern|experience|job|tridevum|work(ed)?\b/i,
@@ -70,7 +72,7 @@ const intents: Intent[] = [
   {
     test: /contact|email|hire|reach|phone|call|available|resume|cv/i,
     answer: () =>
-      `He's open to opportunities! Email ${profile.email}, call ${profile.phone}, or download the resume from the hero section (${profile.resume}).`,
+      `He's open to opportunities! Email ${profile.email}, call ${profile.phone}, or download the resume from the contact section (${profile.resume}).`,
   },
   {
     test: /where|location|based|live/i,

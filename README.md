@@ -1,50 +1,47 @@
 # Yash Sharma — Portfolio
 
-A futuristic "Neural Cyberpunk" portfolio built with React, Vite, TypeScript, Tailwind CSS v4, Framer Motion, GSAP ScrollTrigger, React Three Fiber and Lenis.
+A portfolio drawn with a red and blue pencil: paper, graphite and one hand-drawn portrait. Built with React 18, Vite, TypeScript, Tailwind CSS v4, Framer Motion and Lenis.
 
 ## Features
 
-- Terminal-style boot intro (plays once per session, any key skips)
-- Interactive 3D neural constellation in the hero that reacts to the mouse (lazy-loaded, pauses off-screen)
-- Custom cursor with trailing ring, magnetic buttons, 3D tilt cards with glare, text-scramble headings, click ripples
-- Scroll progress bar, Lenis smooth scrolling, GSAP scroll-drawn experience timeline
-- Project cards open their GitHub repo on click; **View Details** opens an animated case-study modal; category filter
-- 3D CSS skill sphere, animated progress rings, infinite tech marquee (pauses on hover)
-- 3D book mockups — Vol. 1 links to Amazon; Vol. 2 shows a glowing "Coming Soon" badge
-- Live GitHub feed: a terminal-style `git log` of the latest commits, recently pushed repos, stats and the contribution chart
-- Contact form (Formspree, or a prefilled email draft as fallback), typing terminal widget
+- Automatic intro: the YΛSH wordmark is written letter by letter, the tagline acts itself out (a system of logic builds itself, fails, and is eaten by pixel bugs together with the wordmark), then a double-ended pencil drafts the page exactly where the hero shows it: graphite for the portrait and the name, then the red end for the disc behind the figure. One bug gets away and walks down the Journey timeline and ends up in the footer. Plays once per session and is skipped for reduced motion and links to a section
+- Coloured sections are shaded in with pencil strokes while scrolling (`src/components/ui/ShadeEdge.tsx`), and choosing a project hatches in the skills it used
+- Bug hunt: five bugs roam the page and can be fixed with a click; every miss makes them faster (`src/lib/bugHunt.ts`, `src/lib/roam.ts`, `src/components/ui/Bug.tsx`). They stand still for reduced motion. The first bug to come into view says "Catch me if you can!"
+- Sound: background music and pencil, stamp and bug sounds, with a button in the menu bar (`src/lib/sound.ts`)
+- Hero, editorial About, and a tech arsenal that shows where each tool was used
+- 3D project orbit: arrows, arrow keys or swipe, with a details dialog and GitHub links
+- Books, a scroll-drawn timeline, and a live GitHub feed
+- Passing thoughts: short lines that appear one at a time in empty parts of the page. Edit them in `src/components/thoughts/thoughts.ts`; pace and look are the `T` constant in `RandomThoughts.tsx`
+- Contact form (Formspree if configured, otherwise a prefilled email draft)
 - "Ask about Yash" AI chat (Groq, `openai/gpt-oss-120b`): streamed, resume-grounded answers, with an offline fallback
 - Easter egg: Konami code (↑↑↓↓←→←→BA) or type `/matrix`
-- Dark / light-neon theme toggle (remembered)
-- Accessibility: semantic landmarks, skip link, focus styles, focus-trapped modal, screen-reader text for animated copy, full `prefers-reduced-motion` fallback (no intro, 3D, smooth scroll, cursor or loops)
-- SEO: meta + Open Graph tags, JSON-LD `Person` schema, sitemap, robots.txt
+- Light and dark theme (remembered)
+- Accessibility: landmarks, skip link, focus styles, focus-trapped dialogs, `prefers-reduced-motion` support
+- SEO: meta and Open Graph tags, JSON-LD `Person` schema, sitemap, robots.txt
 
 ## Project structure
 
 ```text
 public/
-  Yash_resume.pdf                       downloaded by "Download Resume"
-  books/code-in-python-think-in-ai-vol-1.jpg
-  images/                               portrait (WebP + JPEG) and chat avatar
-  favicon.svg  og-image.png  robots.txt  sitemap.xml
+  Yash_resume.pdf                       downloaded by "Download resume"
+  books/                                book cover
+  images/                               portrait (two sizes), project screenshots
+  audio/                                background music, the sound of a caught bug
+  favicon-*.png  og-image.png  robots.txt  sitemap.xml
+scripts/portrait-assets.cjs             makes the portrait cutout and the pencil strokes
 src/
   data.ts                 ← ALL content: profile, links, projects, skills, books…
-  index.css               design tokens (colours/fonts), glass/HUD/book styles, keyframes
-  App.tsx                 page composition + global effects
-  main.tsx
-  lib/
-    scroll.ts             Lenis instance, scrollTo, scroll lock
-    chatEngine.ts         chat provider interface, local + HTTP providers
-  hooks/                  useLenis, useActiveSection, useTheme, useEasterEgg, useRipple, usePointer
+  index.css               design tokens (colours, type), shared styles
+  App.tsx                 page composition
+  assets/portrait-strokes.json          strokes the intro pencil follows
+  lib/                    scroll (Lenis), github (feed), chatEngine, chatPrompt
+  hooks/                  useLenis, useActiveSection, useTheme, useEasterEgg, useDialog
   components/
-    effects/              BootSequence, CustomCursor, ScrollProgress, Background, MatrixRain
-    three/NeuralScene.tsx 3D hero (config block at the top)
-    layout/               Navbar, Footer
-    sections/             Hero, About, Experience, Projects (+ Modal, Preview), Skills (+ SkillSphere),
-                          Books, Education (+ GitHub activity), Contact (+ TerminalWidget)
-    ui/                   Magnetic, TiltCard, ScrambleText, Typewriter, CountUp, ProgressRing,
-                          SectionHeading, HudCorners
-    chat/ChatWidget.tsx
+    intro/  brand/  layout/  ui/  effects/
+    sections/             Hero, About, Arsenal, Projects (+ ProjectArt, ProjectModal), Books,
+                          Journey, GithubActivity, Contact (+ ContactForm)
+    thoughts/             RandomThoughts and its list of lines
+    chat/                 ChatWidget, useChat, Threads (WebGL lines, loaded on first open)
 ```
 
 ## Run locally
@@ -71,7 +68,7 @@ Copy `.env.example` to `.env.local` (gitignored) for local development, and set 
 
 ### How the AI chat works
 
-`src/components/chat/ChatWidget.tsx` → `src/lib/chatEngine.ts` → `POST /api/chat` → `server/chat.ts` → Groq, streamed back token by token.
+`src/components/chat/useChat.ts` → `src/lib/chatEngine.ts` → `POST /api/chat` → `server/chat.ts` → Groq, streamed back token by token.
 
 - The system prompt is generated from `data.ts` (`src/lib/chatPrompt.ts`), so the AI only knows what the site says. Update `data.ts` and the chat stays in sync.
 - `server/chat.ts` caps message length, history and reply tokens, and rate-limits each IP (20 requests / 10 min, best effort).
@@ -80,7 +77,7 @@ Copy `.env.example` to `.env.local` (gitignored) for local development, and set 
 
 ### Live GitHub feed
 
-The GitHub activity card (Education section) calls the public GitHub API from the visitor's browser: the latest commits across the 3 most recently pushed repos, plus the recently updated repos. No token is needed. Results are cached for 10 minutes per tab to stay under GitHub's 60-requests-per-hour limit for anonymous visitors. Edit `src/lib/github.ts` to change what's shown.
+The GitHub section calls the public GitHub API from the visitor's browser: the latest commits across the 3 most recently pushed repos, plus the recently updated repos. No token is needed. Results are cached for 10 minutes per tab to stay under GitHub's 60-requests-per-hour limit for anonymous visitors. Edit `src/lib/github.ts` to change what's shown.
 
 ## Deploy
 
@@ -108,14 +105,14 @@ The workflow builds with `BASE_PATH=/Yash-Portfolio/` (the site lives under the 
 
 | What | Where |
 | --- | --- |
-| Text, links, projects, skills, books, education, boot lines | `src/data.ts` |
-| Project repo / live demo links | `projects[].repo` / `projects[].demo` in `data.ts` (the "Demo soon" chip becomes a **Live Demo** button once `demo` is set) |
+| Text, links, projects, skills, books, education | `src/data.ts` |
+| Project repo links and screenshots | `projects[].repo` / `projects[].shots` in `data.ts` |
 | Amazon link / book covers | `books[]` in `data.ts`; covers live in `public/books/` |
 | Resume | replace `public/Yash_resume.pdf` (keep the name, or change `profile.resume`) |
-| Colours (dark + light) | CSS variables at the top of `src/index.css` |
+| Background music | replace `public/audio/background.mp3` with a track you may use publicly (`profile.musicStart` is the second it starts from), or set `profile.music` in `data.ts` to `null` for none. Music, pencil and stamp sounds are on until a visitor turns them off; most browsers hold them back until the first click, tap or key. The bug sounds (set in `profile.bugSounds`; the laugh is generated, the catch is `kill.mp3`) always play on a miss or a catch. Volumes are in `src/lib/sound.ts` |
+| Colours (light, dark, stage) | CSS variables at the top of `src/index.css` |
 | Fonts | Google Fonts link in `index.html` + `--font-*` in `src/index.css` |
-| 3D scene (node count, link distance, mouse pull, colours, speed) | `CONFIG` at the top of `src/components/three/NeuralScene.tsx` |
-| Animation feel | commented `ANIMATION:` blocks in each component (spring stiffness, durations, lerp) |
-| Skill ring percentages | `skillGroups[].skills[].level` in `data.ts` |
-| Your photo | Source: `public/images/IMG_20261114_035408.png`. Served versions: `yash-portrait-800/480.webp`, `-800.jpg`, `yash-avatar.webp` (paths in `profile.photo` in `data.ts`). To use a new photo: `npm i -D sharp`, adjust the crop boxes at the top of `scripts/photo-assets.cjs`, then run `node scripts/photo-assets.cjs <photo> public` (also rebuilds `og-image.png`) |
+| Intro timing | the `T` constant at the top of `src/components/intro/Intro.tsx`, and `SCENE` in `scene.ts` for the film behind the tagline |
+| Intro drawings and bugs | `src/components/intro/blueprint.ts` and `creatures.ts` |
+| Your portrait | `npm i --no-save sharp`, then run `scripts/portrait-assets.cjs` (usage at the top of the file). It rebuilds both image sizes and the pencil strokes |
 | Social preview image | `public/og-image.png` (1200×630, includes the photo) |

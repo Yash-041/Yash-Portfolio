@@ -36,10 +36,10 @@ export default function MatrixRain({ onClose }: MatrixRainProps) {
       last = now
       ctx.fillStyle = 'rgba(5, 6, 10, 0.09)'
       ctx.fillRect(0, 0, w, h)
-      ctx.font = `${FONT}px "JetBrains Mono", monospace`
+      ctx.font = `${FONT}px ui-monospace, monospace`
       drops.forEach((y, i) => {
         const ch = CHARS[Math.floor(Math.random() * CHARS.length)]
-        ctx.fillStyle = Math.random() > 0.96 ? '#e8fdff' : i % 7 === 0 ? '#8B5CF6' : '#00F0FF'
+        ctx.fillStyle = Math.random() > 0.96 ? '#e8fdff' : i % 7 === 0 ? '#C92A1C' : '#8FA8FF'
         ctx.fillText(ch, i * FONT, y * FONT)
         drops[i] = y * FONT > h && Math.random() > 0.975 ? 0 : y + 1
       })
@@ -68,8 +68,8 @@ export default function MatrixRain({ onClose }: MatrixRainProps) {
       onClick={onClose}
     >
       <canvas ref={canvasRef} className="h-full w-full" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-8 text-center font-mono text-xs uppercase tracking-[0.3em] text-[#00F0FF]">
-        wake up, recruiter… · esc to exit
+      <div className="pointer-events-none absolute inset-x-0 bottom-8 text-center text-sm text-[#8FA8FF]">
+        Wake up, recruiter… Esc to exit
       </div>
     </motion.div>
   )

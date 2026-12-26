@@ -1,175 +1,104 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react'
+import { useCallback, useRef, useState, type MouseEvent } from 'react'
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from 'framer-motion'
+import { Menu, Moon, Sun, Volume2, VolumeX, X } from 'lucide-react'
 import { navItems } from '../../data'
-import { handleAnchorClick } from '../../lib/scroll'
+import { useDialog } from '../../hooks/useDialog'
 import type { Theme } from '../../hooks/useTheme'
-import { Magnetic } from '../ui/Magnetic'
+import { handleAnchorClick, scrollToTarget } from '../../lib/scroll'
+import { toggleSound, useSound } from '../../lib/sound'
+import { Logo } from '../brand/Logo'
+import { EASE } from '../ui/Reveal'
 
-type NavbarProps = { active: string; theme: Theme; onToggleTheme: () => void }
+type NavbarProps = { active: string; /** Section under the bar */ ground: string; theme: Theme; onToggleTheme: (e: MouseEvent<HTMLElement>) => void; stage: 'intro' | 'open' | 'done' }
+const links = navItems.filter((n) => n.id !== 'home')
 
-export function Navbar({ active, theme, onToggleTheme }: NavbarProps) {
+export function Navbar({ active, ground: under, theme, onToggleTheme, stage }: NavbarProps) {
+  // After the opening the menu eases in; the wordmark flies into the logo's place, so that waits until it has landed
+  const settle = { initial: false, animate: { opacity: stage === 'intro' ? 0 : 1 }, transition: { duration: 0.8, delay: 0.5 } } as const
+
+  const sound = useSound()
   const [open, setOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
-  const toggleRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const close = useCallback(() => setOpen(false), [])
+  useDialog(open, menuRef, close)
+  const { scrollY, scrollYProgress } = useScroll()
+  const [top, setTop] = useState(true) // nothing has scrolled under the bar yet, so it needs no ground of its own
+  useMotionValueEvent(scrollY, 'change', (y) => setTop(y < 6))
+  const progress = useSpring(scrollYProgress, { stiffness: 220, damping: 40 })
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setOpen(false)
-        toggleRef.current?.focus()
-      }
-    }
-    document.body.style.overflow = 'hidden'
-    window.addEventListener('keydown', onKey)
-    return () => {
-      document.body.style.overflow = ''
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [open])
+  // The bar takes the colour of the room it is in: paper, project stage or red
+  const ground = open ? 'paper' : ['projects', 'edge-projects-in', 'edge-books-in'].includes(under) ? 'stage' : ['contact', 'edge-contact-in'].includes(under) ? 'red' : 'paper'
 
   const go = (e: MouseEvent<HTMLAnchorElement>, id: string) => {
+    if (!open) return handleAnchorClick(e, id)
+    e.preventDefault()
     setOpen(false)
-    handleAnchorClick(e, id)
+    window.setTimeout(() => scrollToTarget(id), 60) // after the scroll lock is released
   }
 
   return (
-    <>
-      <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-6">
-        <div
-          className={`mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full px-3 py-2 transition-all duration-500 ${
-            scrolled ? 'glass' : ''
-          }`}
-        >
-          {/* Empty spacer (mirrors the right-hand actions) so the pill nav stays centred */}
-          <div className="flex-1" aria-hidden="true" />
-
-          {/* Desktop pill nav with sliding active indicator */}
-          <nav aria-label="Primary" className={`hidden rounded-full p-1 lg:block ${scrolled ? '' : 'glass'}`}>
-            <ul className="flex items-center">
-              {navItems.map((item) => {
-                const isActive = active === item.id
-                return (
-                  <li key={item.id}>
-                    <a
-                      href={`#${item.id}`}
-                      onClick={(e) => go(e, item.id)}
-                      aria-current={isActive ? 'true' : undefined}
-                      className={`relative block rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300 ${
-                        isActive ? 'text-fg' : 'text-muted hover:text-fg'
-                      }`}
-                    >
-                      {isActive && (
-                        <motion.span
-                          layoutId="nav-active"
-                          className="absolute inset-0 -z-10 rounded-full border border-cyan/40 bg-cyan/10 shadow-[0_0_18px_-4px_var(--cyan)]"
-                          transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                        />
-                      )}
-                      {item.label}
-                    </a>
-                  </li>
-                )
-              })}
+    <div ref={menuRef}>
+      <header
+        data-theme={ground === 'stage' ? 'stage' : undefined}
+        className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${ground === 'red' ? 'contact-ground' : top && !open ? 'text-ink' : 'bg-paper text-ink'}`}
+      >
+        <div className="wrap flex h-[68px] items-center justify-between gap-4 sm:gap-6">
+          <a href="#home" onClick={(e) => go(e, 'home')} aria-label="YΛSH, back to the top" data-logo className="block shrink-0" style={{ opacity: stage === 'done' ? 1 : 0 }}>
+            <Logo className="h-[27px] w-auto" />
+          </a>
+          <motion.nav {...settle} aria-label="Primary" className="hidden lg:block">
+            <ul className="flex gap-8">
+              {links.map((l) => (
+                <li key={l.id}>
+                  <a href={`#${l.id}`} onClick={(e) => go(e, l.id)} aria-current={active === l.id ? 'true' : undefined} className={`relative block py-3 text-[15px] font-medium transition-opacity ${active === l.id || ground === 'red' ? '' : 'opacity-75 hover:opacity-100'}`}>
+                    {l.label}
+                    {active === l.id && (
+                      // Active section is marked the way you'd mark it by hand
+                      <svg viewBox="0 0 60 8" preserveAspectRatio="none" className={`absolute inset-x-0 bottom-1.5 h-[7px] w-full ${ground === 'red' ? 'text-white' : 'text-red'}`} aria-hidden="true">
+                        <motion.path d="M2 5C14 2 26 6 38 4S54 3 58 4" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" vectorEffect="non-scaling-stroke" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.4 }} />
+                      </svg>
+                    )}
+                  </a>
+                </li>
+              ))}
             </ul>
-          </nav>
-
-          <div className="flex flex-1 items-center justify-end gap-2">
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              className="icon-btn h-10 w-10"
-              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            >
+          </motion.nav>
+          <motion.div {...settle} className="flex items-center gap-1">
+            <button type="button" onClick={toggleSound} data-music className="icon-btn !text-current" aria-pressed={sound} aria-label="Music" title={sound ? 'Turn music off' : 'Turn music on'}>
               <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={theme}
-                  initial={{ rotate: -90, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  exit={{ rotate: 90, opacity: 0 }}
-                  transition={{ duration: 0.25 }}
-                >
-                  {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+                <motion.span key={String(sound)} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }} transition={{ duration: 0.13 }}>
+                  {sound ? <Volume2 size={20} strokeWidth={1.75} /> : <VolumeX size={20} strokeWidth={1.75} />}
                 </motion.span>
               </AnimatePresence>
             </button>
-            <div className="hidden sm:block">
-              <Magnetic>
-                <a href="#contact" onClick={(e) => go(e, 'contact')} className="btn btn-primary px-5 py-2.5">
-                  Hire Me <ArrowUpRight size={15} />
-                </a>
-              </Magnetic>
-            </div>
-            <button
-              ref={toggleRef}
-              type="button"
-              className="icon-btn h-10 w-10 lg:hidden"
-              aria-expanded={open}
-              aria-controls="mobile-menu"
-              aria-label={open ? 'Close menu' : 'Open menu'}
-              onClick={() => setOpen((o) => !o)}
-            >
-              {open ? <X size={18} /> : <Menu size={18} />}
+            <button type="button" onClick={onToggleTheme} className="icon-btn !text-current" aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span key={theme} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }} transition={{ duration: 0.13 }}>
+                  {theme === 'dark' ? <Sun size={20} strokeWidth={1.75} /> : <Moon size={20} strokeWidth={1.75} />}
+                </motion.span>
+              </AnimatePresence>
             </button>
-          </div>
+            <button type="button" className="icon-btn !text-current lg:hidden" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((o) => !o)}>
+              {open ? <X size={22} strokeWidth={1.75} /> : <Menu size={22} strokeWidth={1.75} />}
+            </button>
+          </motion.div>
         </div>
+        <motion.div aria-hidden="true" className={`absolute inset-x-0 bottom-0 h-[2px] origin-left ${ground === 'red' ? 'bg-white' : ground === 'stage' ? 'bg-blue' : 'bg-red'}`} style={{ scaleX: progress }} />
       </header>
 
-      {/* ANIMATION: fullscreen mobile menu — circular clip-path reveal from the toggle, staggered links */}
       <AnimatePresence>
         {open && (
-          <motion.nav
-            id="mobile-menu"
-            aria-label="Mobile"
-            className="fixed inset-0 z-40 flex flex-col justify-center bg-[var(--glass-strong)] px-8 backdrop-blur-xl lg:hidden"
-            initial={{ clipPath: 'circle(0% at calc(100% - 44px) 44px)' }}
-            animate={{ clipPath: 'circle(150% at calc(100% - 44px) 44px)' }}
-            exit={{ clipPath: 'circle(0% at calc(100% - 44px) 44px)' }}
-            transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
-          >
-            <div className="bg-grid pointer-events-none absolute inset-0" aria-hidden="true" />
-            <ul className="relative space-y-1">
-              {navItems.map((item, i) => (
-                <motion.li
-                  key={item.id}
-                  initial={{ opacity: 0, x: -30 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.15 + i * 0.05, ease: [0.22, 1, 0.36, 1], duration: 0.5 }}
-                >
-                  <a
-                    href={`#${item.id}`}
-                    onClick={(e) => go(e, item.id)}
-                    className={`flex items-baseline gap-4 py-2 font-display text-4xl font-bold sm:text-5xl ${
-                      active === item.id ? 'neon-text' : 'text-fg'
-                    }`}
-                  >
-                    <span className="font-mono text-xs font-normal text-cyan">0{i + 1}</span>
-                    {item.label}
-                  </a>
+          <motion.nav id="mobile-menu" aria-label="Mobile" className="fixed inset-0 z-40 flex flex-col justify-center overflow-y-auto bg-paper px-5 pb-10 pt-24 sm:px-8 lg:hidden" initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0 0 0% 0)' }} exit={{ clipPath: 'inset(0 0 100% 0)', transition: { duration: 0.3, ease: EASE } }} transition={{ duration: 0.5, ease: EASE }}>
+            <ul>
+              {navItems.map((l, i) => (
+                <motion.li key={l.id} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 + i * 0.045, duration: 0.5, ease: EASE }}>
+                  <a href={`#${l.id}`} onClick={(e) => go(e, l.id)} aria-current={active === l.id ? 'true' : undefined} className={`display block py-2.5 text-[clamp(2.1rem,10.5vw,3.4rem)] ${active === l.id ? 'text-red' : ''}`}>{l.label}</a>
                 </motion.li>
               ))}
             </ul>
-            <motion.a
-              href="#contact"
-              onClick={(e) => go(e, 'contact')}
-              className="btn btn-primary relative mt-10 self-start"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.55 }}
-            >
-              Hire Me <ArrowUpRight size={15} />
-            </motion.a>
           </motion.nav>
         )}
       </AnimatePresence>
-    </>
+    </div>
   )
 }
