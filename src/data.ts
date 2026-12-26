@@ -204,7 +204,7 @@ export const projects: Project[] = [
     summary: 'The site you are on. A pencil draws my portrait as it opens, and an assistant answers questions about my work.',
     highlights: [
       { title: 'A portrait drawn live', text: 'The pencil follows outlines traced from the original drawing, then shades it in on an HTML canvas. Every mark comes from the tip.' },
-      { title: 'Ask about Yash', text: 'A chat assistant that answers from the same content file as the page. It can stream replies from a language model through a serverless function, and falls back to built-in answers when no server is available.' },
+      { title: 'PIXEL', text: 'A chat assistant that answers from the same content file as the page. It can stream replies from a language model through a serverless function, and falls back to built-in answers when no server is available.' },
       { title: 'Built for everyone', text: 'Works by keyboard and on small screens, respects reduced motion, and has a light and a dark theme. GitHub Actions publishes it on every push.' },
     ],
     stack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Framer Motion', 'HTML Canvas', 'GitHub Actions'],
@@ -213,7 +213,7 @@ export const projects: Project[] = [
       { src: asset('/images/portfolio/home.webp'), alt: 'Home page of this portfolio with the pencil portrait between the words Yash and Sharma', caption: 'The home page', width: 1440, height: 900 },
       { src: asset('/images/portfolio/intro.webp'), alt: 'Opening animation with a black and red pencil shading in the portrait', caption: 'The pencil shading the portrait', width: 1440, height: 900 },
       { src: asset('/images/portfolio/journey.webp'), alt: 'Timeline of work and education with a small red bug walking down the line, beside a list of current focus areas', caption: 'The timeline fills in as you scroll', width: 1440, height: 900 },
-      { src: asset('/images/portfolio/chat.webp'), alt: 'Chat assistant answering a question about PrepMind AI', caption: 'The assistant answering a question', width: 1440, height: 900 },
+      { src: asset('/images/portfolio/chat.webp'), alt: 'PIXEL, the chat assistant, answering a question about PrepMind AI', caption: 'PIXEL answering a question', width: 1440, height: 900 },
     ],
   },
   {

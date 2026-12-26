@@ -4,6 +4,7 @@ import { ArrowRight, Github, X } from 'lucide-react'
 import type { Project } from '../../data'
 import { useDialog } from '../../hooks/useDialog'
 import { EASE } from '../ui/Reveal'
+import { RepoLink } from '../ui/RepoLink'
 import { ProjectArt } from './ProjectArt'
 
 /** Case study dialog: screenshots or illustration, what was built, stack and repository. */
@@ -72,7 +73,7 @@ export function ProjectModal({ project, next, onNext, onClose }: { project: Proj
                 </div>
               </dl>
               {project.repo && (
-                <a href={project.repo} target="_blank" rel="noopener noreferrer" className="btn btn-solid mt-8"><Github size={18} strokeWidth={1.75} /> View on GitHub</a>
+                <RepoLink key={project.id} href={project.repo} className="btn btn-solid mt-8"><Github size={18} strokeWidth={1.75} /> View on GitHub</RepoLink>
               )}
               {next && (
                 <button

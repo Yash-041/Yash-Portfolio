@@ -240,6 +240,20 @@ html[data-wipe] *, html[data-wipe] *::before, html[data-wipe] *::after { transit
 .caret { animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 @keyframes typing { 0%, 60%, 100% { transform: translateY(0); opacity: 0.45; } 30% { transform: translateY(-4px); opacity: 1; } }
+/* The chat and the map of Yash's work share the room */
+.chat-map { inset: 0 0 auto; height: calc(100svh - min(640px, 100svh - 250px) - 12px); }
+.chat-place { place-items: end center; }
+.chat-panel { height: min(640px, 100svh - 250px); }
+@media (max-height: 719px) and (max-width: 1023px) {
+  .chat-map { display: none; }
+  .chat-panel { height: calc(100svh - 24px); }
+}
+@media (min-width: 1024px) {
+  .chat-map { inset: 0 min(46vw, 600px) 0 0; height: auto; }
+  .chat-place { place-items: center end; padding-right: max(24px, 2.5vw); }
+  .chat-panel { width: min(43vw, 560px); height: min(760px, 100svh - 48px); }
+}
+
 .typing-dot { animation: typing 1.1s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {

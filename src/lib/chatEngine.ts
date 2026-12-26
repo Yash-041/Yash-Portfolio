@@ -1,16 +1,18 @@
 import { plainBio, books, education, experience, profile, projects, skillGroups } from '../data'
+import { askYash } from './chatPrompt'
 
 /**
- * "Ask about Yash" answer engine.
+ * PIXEL's answer engine.
  *
- * 1. Live: POST /api/chat (server/chat.ts → Claude), streamed token by token.
+ * 1. Live: POST /api/chat (server/chat.ts → Groq), streamed token by token.
  *    The API key stays on the server; the system prompt lives in chatPrompt.ts.
  * 2. Offline fallback: if the endpoint is missing, not configured, rate-limited
  *    or unreachable, a keyword matcher answers from data.ts.
  */
 
 export type ChatMessage = { role: 'user' | 'assistant'; content: string }
-export type ChatReply = { text: string; live: boolean }
+/** `live` is null when the answer says nothing about whether the live AI is available. */
+export type ChatReply = { text: string; live: boolean | null }
 export interface ChatProvider {
   /** `onText` receives the full text so far while a live answer streams in. */
   reply(messages: ChatMessage[], onText?: (textSoFar: string) => void): Promise<ChatReply>
@@ -22,12 +24,35 @@ const details = (id: string) => {
   return `${p.name} (${p.tagline}). ${p.summary}\n${p.highlights.map((h) => `• ${h.title}: ${h.text}`).join('\n')}${p.repo ? `\nRepo: ${p.repo}` : ''}`
 }
 
+/** "Where has Yash used X?", as the map behind the chat asks it. */
+const usage = (question: string) => {
+  const name = /where has yash used (.+?)\?*$/i.exec(question.trim())?.[1].toLowerCase()
+  const group = skillGroups.find((g) => g.skills.some((s) => s.name.toLowerCase() === name))
+  const skill = group?.skills.find((s) => s.name.toLowerCase() === name)
+  if (!group || !skill) return null
+  if (!skill.usedIn) return `${skill.name} is part of his toolkit (${group.title}). It isn't tied to one of the projects on this site.`
+  const places = skill.usedIn.replace(/^(This|Every)/, (w) => w.toLowerCase()).replace(/, ([^,]+)$/, (all, last) => (last.startsWith('which') ? all : ` and ${last}`))
+  return `Yash used ${skill.name} in ${places}. Ask about any of them for the details.`.replace(/(every push|project here)\. Ask.*$/, '$1.')
+}
+
+/**
+ * Requests for keys, passwords and the like get one fixed answer and never reach the model.
+ * "Key skills" and "key projects" are ordinary questions, so a bare "key" counts only at the end.
+ */
+const SECRET =
+  /\b(api|secret|private|access|groq|gemini|openai|google|licen[cs]e|ssh|auth)[\s_-]*keys?\b|\bkeys?(\s+(please|pls|do|de|dedo|batao|bata|chahiye))*[\s?.!]*$|\bpass(word|code|phrase)s?\b|\bcredentials?\b|\bclient secret\b|\b(access|auth|bearer|github|api)[\s_-]*tokens?\b|\.env\b|\benv(ironment)? var|\blog[\s-]?in (details|info|id)\b/i
+export const asksForSecret = (question: string) => SECRET.test(question)
+
 type Intent = { test: RegExp; answer: () => string }
 
 const intents: Intent[] = [
   {
-    test: /\b(hi|hello|hey|yo|namaste)\b/i,
-    answer: () => `Hello! I can tell you about ${profile.firstName}'s projects, internship, skills, books or how to contact him.`,
+    test: /^\W*(hi|hello|hey|yo|namaste)( there| pixel)?\W*$/i,
+    answer: () => `Hello! I’m PIXEL. I can tell you about ${profile.firstName}'s projects, internship, skills, books or how to contact him.`,
+  },
+  {
+    test: /who are you|your name|what are you|are you (a|an|real|human|yash)\b/i,
+    answer: () => `I’m PIXEL, the assistant on ${profile.firstName}'s portfolio. Ask me about his projects, skills, books or how to reach him.`,
   },
   { test: /prepmind|jee|tutor|exam/i, answer: () => details('prepmind') },
   { test: /code\s?reveal|codebase|architecture/i, answer: () => details('codereveal') },
@@ -38,6 +63,10 @@ const intents: Intent[] = [
   {
     test: /who (is|are)|about (yash|him|you)|introduce/i,
     answer: () => `${plainBio.join('\n\n')}\n\nAsk me about his projects, skills or how to reach him.`,
+  },
+  {
+    test: /linked\s?in|gmail|e-?mail|phone|mobile|\bnumber\b|\bcontact|social|github(?!.*project)/i,
+    answer: () => `You can reach ${profile.firstName} here:\n• Email: ${profile.email}\n• Phone: ${profile.phone}\n• LinkedIn: ${profile.linkedin}\n• GitHub: ${profile.github}`,
   },
   {
     test: /project|built|build|work on/i,
@@ -70,7 +99,7 @@ const intents: Intent[] = [
     answer: () => `${education[0].degree} at ${education[0].school} — ${education[0].detail}.`,
   },
   {
-    test: /contact|email|hire|reach|phone|call|available|resume|cv/i,
+    test: /hire|reach|call|available|resume|cv/i,
     answer: () =>
       `He's open to opportunities! Email ${profile.email}, call ${profile.phone}, or download the resume from the contact section (${profile.resume}).`,
   },
@@ -87,6 +116,8 @@ export const localProvider: ChatProvider = {
     await new Promise((r) => setTimeout(r, 450 + Math.random() * 400))
     const hit = intents.find((i) => i.test.test(last))
     const text =
+      (asksForSecret(last) ? askYash : null) ??
+      usage(last) ??
       hit?.answer() ??
       `I'm in offline mode right now, so I may not know that one. Try asking about projects, RAG, skills, the internship or books — or email ${profile.email}.`
     return { text, live: false }
@@ -102,6 +133,7 @@ export function httpProvider(endpoint: string): ChatProvider {
   let offline = false
   return {
     async reply(messages, onText) {
+      if (asksForSecret(messages[messages.length - 1]?.content ?? '')) return { ...(await localProvider.reply(messages)), live: null }
       if (offline) return localProvider.reply(messages)
       try {
         const res = await fetch(endpoint, {

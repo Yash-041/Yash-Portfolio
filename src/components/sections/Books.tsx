@@ -1,7 +1,9 @@
+import type { MouseEvent } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 import { books, type Book } from '../../data'
 import { Bug } from '../ui/Bug'
+import { useParcel } from '../ui/Parcel'
 import { LineReveal, Reveal } from '../ui/Reveal'
 
 /** Volume 2 isn't printed yet, so its cover is still a pencil sketch. */
@@ -31,7 +33,7 @@ function SketchCover({ book }: { book: Book }) {
   )
 }
 
-const Text = ({ book }: { book: Book }) => (
+const Text = ({ book, onBuy }: { book: Book; onBuy?: (e: MouseEvent<HTMLAnchorElement>) => void }) => (
   <div>
     <h3 className="title text-[clamp(1.6rem,2.8vw,2.5rem)]">{book.title}</h3>
     <p className="mt-2 font-semibold text-red">{book.volume}, {book.status.toLowerCase()}</p>
@@ -39,13 +41,14 @@ const Text = ({ book }: { book: Book }) => (
     <p className="mt-5 max-w-[52ch] text-[17px] leading-relaxed text-ink-2">{book.description}</p>
     <p className="mt-4 max-w-[52ch] text-[15px] leading-relaxed text-mute">Covers {book.topics.join(', ')}</p>
     {book.link && (
-      <a href={book.link} target="_blank" rel="noopener noreferrer" className="btn btn-solid mt-7">{book.linkLabel} <ArrowUpRight size={18} strokeWidth={1.75} /></a>
+      <a href={book.link} onClick={onBuy} target="_blank" rel="noopener noreferrer" className="btn btn-solid mt-7">{book.linkLabel} <ArrowUpRight size={18} strokeWidth={1.75} /></a>
     )}
   </div>
 )
 
 export function Books() {
   const [first, second] = books
+  const { send, parcel } = useParcel(first.link, first.cover)
   return (
     <section id="books" className="relative bg-paper pb-28 pt-10 sm:pb-36 sm:pt-16">
       <div className="wrap">
@@ -53,7 +56,7 @@ export function Books() {
 
         <div className="mt-16 grid items-center gap-12 sm:mt-24 lg:grid-cols-12">
           <motion.div className="grid place-items-center lg:col-span-5" initial={{ opacity: 0, rotate: -4, y: 40 }} whileInView={{ opacity: 1, rotate: 0, y: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}>
-            <a href={first.link} target="_blank" rel="noopener noreferrer" className="book-link book-scene block py-6" aria-label={`${first.title}, ${first.volume}, on Amazon`}>
+            <a href={first.link} onClick={send} target="_blank" rel="noopener noreferrer" className="book-link book-scene block py-6" aria-label={`${first.title}, ${first.volume}, on Amazon`}>
               <span className="book block">
                 <span className="book-back" />
                 <span className="book-pages" />
@@ -61,7 +64,7 @@ export function Books() {
               </span>
             </a>
           </motion.div>
-          <Reveal className="lg:col-span-6 lg:col-start-7"><Text book={first} /></Reveal>
+          <Reveal className="lg:col-span-6 lg:col-start-7"><Text book={first} onBuy={send} /></Reveal>
         </div>
 
         <div className="mt-24 grid items-center gap-12 sm:mt-32 lg:grid-cols-12">
@@ -69,6 +72,7 @@ export function Books() {
           <Reveal className="lg:col-span-6"><Text book={second} /></Reveal>
         </div>
       </div>
+      {parcel}
     </section>
   )
 }

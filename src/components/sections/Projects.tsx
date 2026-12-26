@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from 'lucide-react'
 import { profile, projects, type Project } from '../../data'
 import { Bug } from '../ui/Bug'
 import { EASE, LineReveal } from '../ui/Reveal'
+import { RepoLink } from '../ui/RepoLink'
 import { ProjectArt } from './ProjectArt'
 import { ProjectModal } from './ProjectModal'
 
@@ -157,7 +158,7 @@ export function Projects() {
               <div className="mt-6 flex flex-wrap gap-3">
                 <button type="button" onClick={() => setOpen(project)} className="btn btn-solid">View details</button>
                 {project.repo && (
-                  <a href={project.repo} target="_blank" rel="noopener noreferrer" className="btn btn-line"><Github size={18} strokeWidth={1.75} /> GitHub</a>
+                  <RepoLink href={project.repo} className="btn btn-line"><Github size={18} strokeWidth={1.75} /> GitHub</RepoLink>
                 )}
               </div>
             </motion.div>
@@ -168,7 +169,7 @@ export function Projects() {
       <div className="wrap relative mt-12">
         <p className="text-[15px] text-mute">
         More experiments live on{' '}
-        <a href={profile.github} target="_blank" rel="noopener noreferrer" className="link inline-flex items-center gap-1 text-ink">my GitHub <ArrowUpRight size={15} strokeWidth={1.75} /></a>
+        <RepoLink href={profile.github} className="link inline-flex items-center gap-1 text-ink">my GitHub <ArrowUpRight size={15} strokeWidth={1.75} /></RepoLink>
         </p>
         <Bug id="projects" className="!absolute -top-[56px] right-[14%] z-20 lg:-top-[22px] lg:right-[40%]" />
       </div>

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { chatProvider, type ChatMessage } from '../../lib/chatEngine'
 
-const GREETING: ChatMessage = { role: 'assistant', content: 'Hi! I’m Yash’s portfolio assistant. Ask me anything about his work, skills or books.' }
+const GREETING: ChatMessage = { role: 'assistant', content: 'Hi! I’m PIXEL, Yash’s portfolio assistant. Ask me anything about his work, skills or books.' }
 
 /** Conversation state for the assistant. Answers come from `chatProvider` (live AI, or offline facts). */
 export function useChat() {
@@ -39,7 +39,7 @@ export function useChat() {
           setLastAssistant(soFar)
         }
       })
-      setLive(reply.live)
+      if (reply.live !== null) setLive(reply.live)
       setBusy(false)
 
       if (started) {

@@ -2,7 +2,9 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 import { profile } from '../../data'
+import { openTab } from '../../lib/openTab'
 import { LineReveal, Reveal } from '../ui/Reveal'
+import { ResumeLink } from '../ui/ResumeLink'
 import { ContactForm } from './ContactForm'
 
 type Kind = 'github' | 'linkedin' | 'email'
@@ -56,9 +58,7 @@ function Channel({ kind, label, value, href }: { kind: Kind; label: string; valu
         window.location.href = href
         return
       }
-      const tab = window.open(href, '_blank')
-      if (tab) tab.opener = null
-      else window.location.href = href // pop-up blocked: open it here instead
+      openTab(href)
     }, PLAY_MS)
   }
   return (
@@ -92,7 +92,7 @@ export function Contact() {
             </ul>
             <p className="mt-7 flex flex-wrap gap-x-8 gap-y-3 text-[17px]">
               <a href={profile.phoneHref} className="underline decoration-white/50 underline-offset-4 hover:decoration-white">{profile.phone}</a>
-              <a href={profile.resume} download={profile.resumeDownloadName} className="underline decoration-white/50 underline-offset-4 hover:decoration-white">Download resume</a>
+              <ResumeLink className="underline decoration-white/50 underline-offset-4 hover:decoration-white" />
             </p>
           </div>
           <Reveal><div className="rounded-[18px] bg-sheet p-6 text-ink sm:p-10"><ContactForm /></div></Reveal>

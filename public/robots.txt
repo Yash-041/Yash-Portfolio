@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://yash-041.github.io/Yash-Portfolio/sitemap.xml
+Sitemap: https://yash-portfolio-nine-liart.vercel.app/sitemap.xml

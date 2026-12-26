@@ -13,7 +13,7 @@ A portfolio drawn with a red and blue pencil: paper, graphite and one hand-drawn
 - Books, a scroll-drawn timeline, and a live GitHub feed
 - Passing thoughts: short lines that appear one at a time in empty parts of the page. Edit them in `src/components/thoughts/thoughts.ts`; pace and look are the `T` constant in `RandomThoughts.tsx`
 - Contact form (Formspree if configured, otherwise a prefilled email draft)
-- "Ask about Yash" AI chat (Groq, `openai/gpt-oss-120b`): streamed, resume-grounded answers, with an offline fallback
+- PIXEL, the AI chat (Groq, `openai/gpt-oss-120b`): streamed, resume-grounded answers, with an offline fallback. Beside it, a 3D map of projects and tools (`src/components/chat/KnowledgeMap.tsx`, links from `usedIn` in `data.ts`) lights up what is being asked and can be pressed to ask
 - Easter egg: Konami code (↑↑↓↓←→←→BA) or type `/matrix`
 - Light and dark theme (remembered)
 - Accessibility: landmarks, skip link, focus styles, focus-trapped dialogs, `prefers-reduced-motion` support
@@ -27,7 +27,7 @@ public/
   books/                                book cover
   images/                               portrait (two sizes), project screenshots
   audio/                                background music, the sound of a caught bug
-  favicon-*.png  og-image.png  robots.txt  sitemap.xml
+  icon.svg  icon-*.png  og-image.png  robots.txt  sitemap.xml
 scripts/portrait-assets.cjs             makes the portrait cutout and the pencil strokes
 src/
   data.ts                 ← ALL content: profile, links, projects, skills, books…
@@ -41,7 +41,7 @@ src/
     sections/             Hero, About, Arsenal, Projects (+ ProjectArt, ProjectModal), Books,
                           Journey, GithubActivity, Contact (+ ContactForm)
     thoughts/             RandomThoughts and its list of lines
-    chat/                 ChatWidget, useChat, Threads (WebGL lines, loaded on first open)
+    chat/                 ChatWidget, useChat, KnowledgeMap + map (3D map of the work), Threads (WebGL lines)
 ```
 
 ## Run locally
@@ -61,7 +61,7 @@ Copy `.env.example` to `.env.local` (gitignored) for local development, and set 
 
 | Variable | Purpose |
 | --- | --- |
-| `GROQ_API_KEY` | Powers the "Ask about Yash" AI chat (server-side only; never sent to the browser). Get one at https://console.groq.com/keys. Without it, the chat answers from `data.ts` in offline mode. |
+| `GROQ_API_KEY` | Powers PIXEL, the AI chat (server-side only; never sent to the browser). Get one at https://console.groq.com/keys. Without it, the chat answers from `data.ts` in offline mode. |
 | `GROQ_MODEL` | Optional. Defaults to `openai/gpt-oss-120b`. |
 | `VITE_FORMSPREE_ENDPOINT` | Optional. Formspree form URL (e.g. `https://formspree.io/f/abcdwxyz`). Without it, the form opens a prefilled email draft. |
 | `VITE_CHAT_ENDPOINT` | Optional. Overrides the chat endpoint (defaults to `/api/chat`). |
@@ -82,7 +82,7 @@ The GitHub section calls the public GitHub API from the visitor's browser: the l
 ## Deploy
 
 ### GitHub Pages (current setup)
-Live at **https://yash-041.github.io/Yash-Portfolio/**. `.github/workflows/deploy.yml` builds and deploys on every push to `main`.
+Live at **https://yash-portfolio-nine-liart.vercel.app/** (Vercel deploys every push to `main`). `.github/workflows/deploy.yml` also builds a GitHub Pages copy, where the chat runs offline.
 
 1. One-time: repo **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 2. Push to `main` and watch the **Actions** tab; the site updates when the "Deploy Portfolio" run finishes.
