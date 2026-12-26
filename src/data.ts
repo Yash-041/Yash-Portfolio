@@ -32,7 +32,7 @@ export const profile = {
   linkedinLabel: 'linkedin.com/in/sharmayash11',
   /** File lives in /public. `resumeDownloadName` is the filename the browser saves it as. */
   resume: asset('/Yash_resume.pdf'),
-  /** Quiet background loop, on until a visitor turns it off. `null` for none. */
+  /** Quiet background loop, off until a visitor turns it on. `null` for none. */
   music: asset('/audio/background.mp3') as string | null,
   /** Second at which the track is first heard: where its beat comes in. The six seconds before it are nearly silent. */
   musicStart: 6.15,

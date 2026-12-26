@@ -109,7 +109,7 @@ The workflow builds with `BASE_PATH=/Yash-Portfolio/` (the site lives under the 
 | Project repo links and screenshots | `projects[].repo` / `projects[].shots` in `data.ts` |
 | Amazon link / book covers | `books[]` in `data.ts`; covers live in `public/books/` |
 | Resume | replace `public/Yash_resume.pdf` (keep the name, or change `profile.resume`) |
-| Background music | replace `public/audio/background.mp3` with a track you may use publicly (`profile.musicStart` is the second it starts from), or set `profile.music` in `data.ts` to `null` for none. Music, pencil and stamp sounds are on until a visitor turns them off; most browsers hold them back until the first click, tap or key. The bug sounds (set in `profile.bugSounds`; the laugh is generated, the catch is `kill.mp3`) always play on a miss or a catch. Volumes are in `src/lib/sound.ts` |
+| Background music | replace `public/audio/background.mp3` with a track you may use publicly (`profile.musicStart` is the second it starts from), or set `profile.music` in `data.ts` to `null` for none. Music, pencil and stamp sounds are off until a visitor turns them on, and the choice is remembered. The bug sounds (set in `profile.bugSounds`; the laugh is generated, the catch is `kill.mp3`) always play on a miss or a catch. Volumes are in `src/lib/sound.ts` |
 | Colours (light, dark, stage) | CSS variables at the top of `src/index.css` |
 | Fonts | Google Fonts link in `index.html` + `--font-*` in `src/index.css` |
 | Intro timing | the `T` constant at the top of `src/components/intro/Intro.tsx`, and `SCENE` in `scene.ts` for the film behind the tagline |

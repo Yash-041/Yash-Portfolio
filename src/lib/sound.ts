@@ -3,8 +3,8 @@ import { profile } from '../data'
 
 /**
  * Two kinds of sound. The bugs are always heard, because they only answer a click. The music, the pencil and the stamp
- * are on until the button in the menu bar turns them off, and that choice is remembered. Most browsers allow no sound before
- * the first click, tap or key, so the music starts with the page where it may and with that first action everywhere else.
+ * are off until the button in the menu bar turns them on, and that choice is remembered. On a later visit with music on, most
+ * browsers still allow no sound before the first click, tap or key, so it starts with the page only where it may.
  * The music and the bug recordings are optional files, set in data.ts (`profile.music`, `profile.bugSounds`); the rest is generated here.
  */
 export type Effect = 'scratch' | 'splat' | 'giggle' | 'sigh' | 'thud'
@@ -19,9 +19,9 @@ let desk: Desk | null = null
 const KEY = 'ys-music'
 const remembered = () => {
   try {
-    return localStorage.getItem(KEY) !== 'off'
+    return localStorage.getItem(KEY) === 'on'
   } catch {
-    return true
+    return false
   }
 }
 let on = remembered()
